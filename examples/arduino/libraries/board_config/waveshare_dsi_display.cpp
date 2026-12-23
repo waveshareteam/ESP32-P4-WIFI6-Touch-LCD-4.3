@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * The initialization order follows Arduino_GFX's ESP32-P4 DSI implementation,
- * with the LCD-4.3 BSP's timing, PHY clock selection, and framebuffer count.
+ * with the LCD-4.3 panel's timing, PHY clock selection, and framebuffer count.
  */
 #include "waveshare_dsi_display.h"
+#include "pin_config.h"
 
 #include <driver/gpio.h>
 #include <esp_cache.h>
@@ -19,14 +20,14 @@
 #include <string.h>
 
 namespace {
-constexpr int kDsiPhyLdoChannel = 3;
-constexpr int kDsiPhyLdoVoltageMv = 2500;
-constexpr uint32_t kHsyncPulse = 12;
-constexpr uint32_t kHsyncBackPorch = 42;
-constexpr uint32_t kHsyncFrontPorch = 42;
-constexpr uint32_t kVsyncPulse = 8;
-constexpr uint32_t kVsyncBackPorch = 2;
-constexpr uint32_t kVsyncFrontPorch = 60;
+constexpr int kDsiPhyLdoChannel = LCD43_DSI_PHY_LDO_CHANNEL;
+constexpr int kDsiPhyLdoVoltageMv = LCD43_DSI_PHY_LDO_VOLTAGE_MV;
+constexpr uint32_t kHsyncPulse = LCD43_HSYNC_PULSE;
+constexpr uint32_t kHsyncBackPorch = LCD43_HSYNC_BACK_PORCH;
+constexpr uint32_t kHsyncFrontPorch = LCD43_HSYNC_FRONT_PORCH;
+constexpr uint32_t kVsyncPulse = LCD43_VSYNC_PULSE;
+constexpr uint32_t kVsyncBackPorch = LCD43_VSYNC_BACK_PORCH;
+constexpr uint32_t kVsyncFrontPorch = LCD43_VSYNC_FRONT_PORCH;
 }
 
 WaveshareDsiDisplay::WaveshareDsiDisplay(int16_t width, int16_t height,
@@ -83,7 +84,7 @@ bool WaveshareDsiDisplay::begin(int32_t)
     esp_lcd_panel_handle_t panel = nullptr;
     if (esp_lcd_new_panel_dpi(dsi_bus, &dpi_config, &panel) != ESP_OK) return false;
 
-    // The target BSP leaves reset_active_high unset, so ST7701 is reset low.
+    // ST7701 reset is active low.
     if (reset_pin_ >= 0) {
         pinMode(reset_pin_, OUTPUT);
         digitalWrite(reset_pin_, LOW);

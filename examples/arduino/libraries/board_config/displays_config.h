@@ -4,9 +4,9 @@
  *
  * ESP32-P4-WIFI6-Touch-LCD-4.3 Arduino display configuration.
  *
- * The panel command table and timings are copied from the board BSP's ST7701
+ * The panel command table and timings are copied from the board's ST7701
  * MIPI implementation. WaveshareDsiDisplay is kept separate from Arduino_GFX
- * internals, while the complete reviewed Arduino_GFX source remains bundled.
+ * internals, while the reviewed Arduino_GFX source remains bundled.
  */
 #pragma once
 
@@ -14,20 +14,9 @@
 
 #include "waveshare_dsi_display.h"
 
-#define LCD43_WIDTH 480
-#define LCD43_HEIGHT 800
-#define LCD43_SDA 7
-#define LCD43_SCL 8
-#define LCD43_LCD_RST 27
-#define LCD43_BACKLIGHT 26
-#define LCD43_DPI_CLOCK 30000000UL
-#define LCD43_LANE_RATE 500
+#include "pin_config.h"
 
-// Match bsp_display_brightness_init(): 5 kHz, 10-bit, GPIO26.
-#define LCD43_BACKLIGHT_FREQ 5000
-#define LCD43_BACKLIGHT_RESOLUTION 10
-
-// ST7701 sequence from bsp/esp32_p4_wifi6_touch_lcd_4_3 at e843306.
+// ST7701 commands for the native Arduino DSI driver.
 static const WaveshareLcdInitCmd lcd43_st7701_init[] = {
     // Match esp_lcd_st7701's mandatory preamble before the vendor table.
     {0xFF, (const uint8_t[]){0x77, 0x01, 0x00, 0x00, 0x00}, 5, 0},
@@ -72,7 +61,7 @@ inline void lcd43_backlight(bool on)
         if (!ledcAttach(LCD43_BACKLIGHT, LCD43_BACKLIGHT_FREQ, LCD43_BACKLIGHT_RESOLUTION)) {
             return;
         }
-        // Match the BSP's LEDC output_invert flag for the active-low backlight.
+        // Match the LEDC output_invert flag for the active-low backlight.
         if (!ledcOutputInvert(LCD43_BACKLIGHT, true)) {
             return;
         }
