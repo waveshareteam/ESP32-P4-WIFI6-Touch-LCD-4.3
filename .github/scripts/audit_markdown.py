@@ -189,8 +189,8 @@ QUICK_LINK_RULES = (
     ("esp_idf", "🧩", re.compile(r"esp[- ]idf", re.I)),
     ("arduino", "🔧", re.compile(r"arduino", re.I)),
     ("firmware", "📦", re.compile(r"firmware|固件", re.I)),
-    ("documentation", "📚", re.compile(r"documentation|documents?|docs\b|文档|资料", re.I)),
-    ("product", "🌐", re.compile(r"product|产品", re.I)),
+    ("documentation", "📖", re.compile(r"documentation|documents?|docs\b|文档|资料", re.I)),
+    ("product", "🛒", re.compile(r"product|产品", re.I)),
 )
 
 H2_ICON_RULES = (

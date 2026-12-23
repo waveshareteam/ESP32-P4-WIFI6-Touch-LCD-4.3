@@ -57,7 +57,7 @@ class RepositoryCheckTests(unittest.TestCase):
                 path.touch()
             self.assertEqual(checks.required_ci_helper_errors(root), [])
 
-            missing = ".github/workflows/arduino-examples.yml"
+            missing = ".github/workflows/build.yml"
             (root / missing).unlink()
             self.assertEqual(
                 checks.required_ci_helper_errors(root),
@@ -111,57 +111,6 @@ class RepositoryCheckTests(unittest.TestCase):
             self.assertTrue(
                 any("expected immutable factory firmware binaries" in error for error in errors)
             )
-
-    def test_published_bsp_pin_requires_exact_registry_mapping(self) -> None:
-        manifest = (
-            "dependencies:\n"
-            f"  {checks.BSP_COMPONENT}:\n"
-            f"    version: \"{checks.BSP_PIN_FIELDS['version']}\"\n"
-        )
-        self.assertEqual(checks.pinned_bsp_dependency_errors(manifest), [])
-        self.assertTrue(
-            checks.pinned_bsp_dependency_errors(
-                manifest.replace(checks.BSP_PIN_FIELDS["version"], "^1.0.1")
-            )
-        )
-        source_override = manifest.replace(
-            "    version:",
-            "    git: https://github.com/waveshareteam/Waveshare-ESP32-components.git\n"
-            "    path: bsp/esp32_p4_wifi6_touch_lcd_4_3\n"
-            "    version:",
-        )
-        self.assertTrue(checks.pinned_bsp_dependency_errors(source_override))
-        self.assertTrue(
-            checks.pinned_bsp_dependency_errors(
-                manifest.replace(f"  {checks.BSP_COMPONENT}:\n", f"  {checks.BSP_COMPONENT}: \"*\"\n")
-            )
-        )
-
-    def test_bsp_policy_removes_base_copy_and_retains_extensions(self) -> None:
-        manifest = (
-            "dependencies:\n"
-            f"  {checks.BSP_COMPONENT}:\n"
-            f"    version: \"{checks.BSP_PIN_FIELDS['version']}\"\n"
-        )
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            for relative in checks.BSP_EXTRA_COMPONENT_DIRS:
-                (root / relative).mkdir(parents=True)
-            for relative in checks.BSP_MANIFESTS:
-                path = root / relative
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(manifest, encoding="utf-8")
-            self.assertEqual(checks.bsp_pin_policy_errors(root), [])
-
-            (root / checks.BSP_BASE_COMPONENT_DIRS[0]).mkdir(parents=True)
-            errors = checks.bsp_pin_policy_errors(root)
-            self.assertTrue(any("local base BSP path must be absent" in error for error in errors))
-
-            (root / checks.BSP_BASE_COMPONENT_DIRS[0]).rmdir()
-            (root / checks.BSP_FORBIDDEN_EXTENSION_DIRS[0]).mkdir(parents=True)
-            (root / checks.BSP_FORBIDDEN_EXTENSION_DIRS[0] / "CMakeLists.txt").touch()
-            errors = checks.bsp_pin_policy_errors(root)
-            self.assertTrue(any("unused product extension" in error for error in errors))
 
     def test_product_flash_size_is_unambiguous(self) -> None:
         relative = "examples/esp-idf/03_i2c_tools/sdkconfig.defaults"
@@ -230,8 +179,8 @@ class RepositoryCheckTests(unittest.TestCase):
         source = "\n".join(
             (
                 "#if CONFIG_EXAMPLE_MODE_ECHO",
-                "bsp_audio_codec_speaker_init();",
-                "bsp_audio_codec_microphone_init();",
+                "lcd43_codec_init(ESP_BOARD_DEVICE_NAME_AUDIO_DAC);",
+                "lcd43_codec_init(ESP_BOARD_DEVICE_NAME_AUDIO_ADC);",
                 "esp_codec_dev_read(microphone, buffer, size);",
                 "esp_codec_dev_write(speaker, buffer, size);",
                 ".channel = 2,",
@@ -241,27 +190,27 @@ class RepositoryCheckTests(unittest.TestCase):
         )
         overlay = "CONFIG_EXAMPLE_MODE_ECHO=y\n"
         config = "#define EXAMPLE_MCLK_MULTIPLE (256)\n"
-        self.assertEqual(checks.audio_bsp_contract_errors(source, overlay, config), [])
+        self.assertEqual(checks.audio_codec_contract_errors(source, overlay, config), [])
         self.assertTrue(
-            checks.audio_bsp_contract_errors(source + "\nBSP_I2S_GPIO_CFG();\n", overlay, config)
+            checks.audio_codec_contract_errors(source + "\nBSP_I2S_GPIO_CFG();\n", overlay, config)
         )
-        self.assertTrue(checks.audio_bsp_contract_errors(source, "", config))
+        self.assertTrue(checks.audio_codec_contract_errors(source, "", config))
         self.assertTrue(
-            checks.audio_bsp_contract_errors(
+            checks.audio_codec_contract_errors(
                 source.replace(".channel = 2", ".channel = 1"), overlay, config
             )
         )
         comment_only = "/*\n" + source + "\n*/\n"
-        self.assertTrue(checks.audio_bsp_contract_errors(comment_only, overlay, config))
+        self.assertTrue(checks.audio_codec_contract_errors(comment_only, overlay, config))
         literal_only = 'const char *fake = "' + source.replace('"', '\\"').replace("\n", " ") + '";\n'
-        self.assertTrue(checks.audio_bsp_contract_errors(literal_only, overlay, config))
+        self.assertTrue(checks.audio_codec_contract_errors(literal_only, overlay, config))
         self.assertEqual(
-            checks.audio_bsp_contract_errors(
+            checks.audio_codec_contract_errors(
                 source + "\n// i2s_channel_read(fake);\n", overlay, config
             ),
             [],
         )
-        self.assertTrue(checks.audio_bsp_contract_errors(source, overlay, config.replace("256", "384")))
+        self.assertTrue(checks.audio_codec_contract_errors(source, overlay, config.replace("256", "384")))
 
     def test_usb_audio_dependency_boundary(self) -> None:
         manifest = (
@@ -384,28 +333,6 @@ class RepositoryCheckTests(unittest.TestCase):
                 "esp_gmf_afe_keep_awake(audio_processor_get_afe_handle(), true);\n",
             )
         )
-
-    def test_single_product_homepage_policy(self) -> None:
-        policy = {
-            "homepage_pairs": [
-                {
-                    "english": "README.md",
-                    "chinese": "README_ZH.md",
-                    "profile": "single-product",
-                    "required_components": sorted(checks.REQUIRED_HOMEPAGE_COMPONENTS),
-                    "required_quick_links": sorted(checks.REQUIRED_HOMEPAGE_QUICK_LINKS),
-                    "required_badges": sorted(checks.REQUIRED_HOMEPAGE_BADGES),
-                    "required_h2_icons": checks.REQUIRED_HOMEPAGE_H2_ICONS,
-                    "h3_emoji_allow_patterns": [],
-                }
-            ]
-        }
-        self.assertEqual(checks.homepage_policy_errors(policy), [])
-        policy["homepage_pairs"][0]["required_components"].remove("hero_image")
-        self.assertTrue(checks.homepage_policy_errors(policy))
-        policy["homepage_pairs"][0]["required_components"].append("hero_image")
-        policy["homepage_pairs"][0]["required_quick_links"].remove("product")
-        self.assertTrue(checks.homepage_policy_errors(policy))
 
     def test_markdown_targets_ignore_fenced_examples(self) -> None:
         text = "[real](docs/CI.md)\n```md\n[example](missing.md)\n```\n"

@@ -1,0 +1,105 @@
+name: LCD diagnostics
+on:
+  pull_request:
+    paths: ["examples/esp-idf/**", "examples/common/**", "firmware/**", ".github/**", "**/*.md", "examples/arduino/libraries/**"]
+  push:
+    branches: [main]
+    paths: ["examples/esp-idf/**", "examples/common/**", "firmware/**", ".github/**", "**/*.md", "examples/arduino/libraries/**"]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Full diagnostic catalog, alternate configurations or experimental Brookesia AI
+        type: choice
+        options: [all, variants, ai]
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    name: Preflight and route changes
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.examples.outputs.matrix }}
+      compile: ${{ steps.route.outputs.compile }}
+      board: ${{ steps.examples.outputs.board }}
+      target: ${{ steps.examples.outputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: Verify product-specific checks and diagnostic tools offline
+        run: |
+          python3 .github/tests/run_tests.py
+          python3 .github/scripts/check_repository.py
+          sh .github/diagnostics/Flash-CI-Firmware.sh self-test
+      - uses: actions/checkout@v4
+        with:
+          repository: waveshareteam/esp32-repo-template
+          ref: v1
+          path: .ci-template
+      - id: route
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
+            echo "compile=true" >> "$GITHUB_OUTPUT"
+          else
+            python3 .ci-template/ci/classify_changes.py --base "$BASE" --head HEAD > "$RUNNER_TEMP/route.json"
+            echo "compile=$(jq -r '.esp_idf.mode != "none"' "$RUNNER_TEMP/route.json")" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Audit Markdown and public text
+        run: python3 .github/scripts/audit_markdown.py . --all --config .ci-template/defaults/markdown-audit.json
+      - id: examples
+        env:
+          PROFILE: ${{ inputs.profile || 'variants' }}
+        run: python3 .github/scripts/variants.py
+
+  build:
+    name: Build ${{ matrix.example }} (${{ matrix.idf_version }}, ${{ matrix.variant }})
+    needs: discover
+    if: needs.discover.outputs.compile == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
+    container: espressif/idf:${{ matrix.idf_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Compile the selected panel, audio or USB profile
+        shell: bash
+        env:
+          IDF_TARGET: ${{ needs.discover.outputs.target }}
+          BOARD: ${{ needs.discover.outputs.board }}
+          PROJECT: ${{ matrix.example }}
+          OVERLAYS: ${{ matrix.sdkconfig_defaults }}
+        run: |
+          . "$IDF_PATH/export.sh"
+          python -m pip install --upgrade esp-bmgr-assist
+          cd "$PROJECT"
+          idf.py bmgr -b "$BOARD"
+          idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;$OVERLAYS" set-target "$IDF_TARGET" build
+      - name: Package flashable CI artifact
+        env:
+          PACKAGE_GIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PACKAGE_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 .github/diagnostics/package_firmware.py \
+            --project "${{ matrix.example }}" \
+            --build-dir "${{ matrix.example }}/build" \
+            --framework-version "${{ matrix.idf_version }}" \
+            --variant "${{ matrix.variant }}" \
+            --output-dir ci-firmware
+
+      - name: Upload flashable CI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ci-firmware/${{ matrix.artifact_name }}.zip
+          if-no-files-found: error
+          retention-days: 7

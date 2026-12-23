@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 
-SCRIPT = Path(__file__).parents[2] / "releases" / "package_firmware.py"
+SCRIPT = Path(__file__).parents[2] / ".github" / "diagnostics" / "package_firmware.py"
 SPEC = importlib.util.spec_from_file_location("package_firmware", SCRIPT)
 assert SPEC and SPEC.loader
 package = importlib.util.module_from_spec(SPEC)
@@ -54,11 +54,11 @@ class PackageFirmwareTests(unittest.TestCase):
     def package(self) -> Path:
         self.write_flasher({"0x1000": "boot.bin", "0x10000": "app.bin"})
         with patch.dict(os.environ, {"PACKAGE_GIT_SHA": "a" * 40, "PACKAGE_RUN_ID": "42"}, clear=False), patch.object(package.Path, "cwd", return_value=self.root):
-            return package.package_esp_idf(self.project, self.build, "v5.5.5", "rgb888", self.output)
+            return package.package_esp_idf(self.project, self.build, "v6.1.1", "rgb888", self.output)
 
     def test_archive_manifest_helpers_and_hashes(self) -> None:
         output = self.package()
-        self.assertEqual(output.name, "firmware-esp-idf-01-demo-v5.5.5-rgb888.zip")
+        self.assertEqual(output.name, "firmware-esp-idf-01-demo-v6.1.1-rgb888.zip")
         with zipfile.ZipFile(output) as archive:
             names = set(archive.namelist())
             self.assertTrue({"manifest.json", "flash.sh", "flash.bat", "metadata/flasher_args.json", "metadata/flash_args", "bin/boot.bin", "bin/app.bin"}.issubset(names))
@@ -68,7 +68,7 @@ class PackageFirmwareTests(unittest.TestCase):
             self.assertEqual(manifest["variant"], "rgb888")
             self.assertEqual(manifest["project_path"], "examples/esp-idf/01_Demo")
             self.assertEqual([item["offset"] for item in manifest["files"]], ["0x1000", "0x10000"])
-            self.assertEqual(manifest["flash"]["esptool_args"], ["--before", "default_reset", "--after", "hard_reset", "--stub"])
+            self.assertEqual(manifest["flash"]["esptool_args"], ["--before", "default_reset", "--after", "hard_reset"])
             self.assertEqual(manifest["flash"]["write_args"], ["--flash_mode", "dio", "--compress"])
             self.assertEqual(manifest["git_sha"], "a" * 40)
             self.assertEqual(manifest["run_sha"], "a" * 40)
@@ -85,10 +85,10 @@ class PackageFirmwareTests(unittest.TestCase):
             {"before": "default-reset", "after": "hard-reset", "stub": False, "chip": "esp32p4"},
         )
         with patch.dict(os.environ, {"PACKAGE_GIT_SHA": "a" * 40, "PACKAGE_RUN_ID": "42"}, clear=False), patch.object(package.Path, "cwd", return_value=self.root):
-            output = package.package_esp_idf(self.project, self.build, "v6.0.2", "default", self.output)
+            output = package.package_esp_idf(self.project, self.build, "v6.1.1", "default", self.output)
         with zipfile.ZipFile(output) as archive:
             manifest = json.loads(archive.read("manifest.json"))
-        self.assertEqual(manifest["flash"]["esptool_args"], ["--before", "default-reset", "--after", "hard-reset"])
+        self.assertEqual(manifest["flash"]["esptool_args"], ["--before", "default-reset", "--after", "hard-reset", "--no-stub"])
 
     def test_invalid_reset_values_are_rejected(self) -> None:
         for extra in (
@@ -99,16 +99,7 @@ class PackageFirmwareTests(unittest.TestCase):
                 self.write_flasher({"0x1000": "boot.bin"}, extra)
                 with patch.object(package.Path, "cwd", return_value=self.root):
                     with self.assertRaisesRegex(ValueError, "unsupported"):
-                        package.package_esp_idf(self.project, self.build, "v6.0.2", "default", self.output)
-
-    def test_idf_v5_rejects_hyphenated_reset_values(self) -> None:
-        self.write_flasher(
-            {"0x1000": "boot.bin"},
-            {"before": "default-reset", "after": "hard-reset", "stub": False, "chip": "esp32p4"},
-        )
-        with patch.object(package.Path, "cwd", return_value=self.root):
-            with self.assertRaisesRegex(ValueError, "unsupported"):
-                package.package_esp_idf(self.project, self.build, "v5.5.5", "default", self.output)
+                        package.package_esp_idf(self.project, self.build, "v6.1.1", "default", self.output)
 
     def test_rejects_traversal_and_outside_project(self) -> None:
         outside = self.root / "outside.bin"
@@ -116,9 +107,9 @@ class PackageFirmwareTests(unittest.TestCase):
         self.write_flasher({"0x1000": "../outside.bin"})
         with patch.object(package.Path, "cwd", return_value=self.root):
             with self.assertRaisesRegex(ValueError, "outside"):
-                package.package_esp_idf(self.project, self.build, "v5.5.5", "default", self.output)
+                package.package_esp_idf(self.project, self.build, "v6.1.1", "default", self.output)
             with self.assertRaisesRegex(ValueError, "project"):
-                package.package_esp_idf(self.root / "other", self.build, "v5.5.5", "default", self.output)
+                package.package_esp_idf(self.root / "other", self.build, "v6.1.1", "default", self.output)
 
     def test_rejects_duplicate_overlap_and_range(self) -> None:
         cases = (
@@ -131,7 +122,7 @@ class PackageFirmwareTests(unittest.TestCase):
                 self.write_flasher(files)
                 with patch.object(package.Path, "cwd", return_value=self.root):
                     with self.assertRaisesRegex(ValueError, error):
-                        package.package_esp_idf(self.project, self.build, "v5.5.5", "default", self.output)
+                        package.package_esp_idf(self.project, self.build, "v6.1.1", "default", self.output)
 
     def test_sha_environment_precedence(self) -> None:
         with patch.dict(os.environ, {"PACKAGE_GIT_SHA": "b" * 40, "GITHUB_SHA": "c" * 40}, clear=False):
@@ -151,13 +142,13 @@ class PackageFirmwareTests(unittest.TestCase):
             with self.subTest(field="variant", value=value):
                 with patch.object(package.Path, "cwd", return_value=self.root):
                     with self.assertRaisesRegex(ValueError, "unsafe"):
-                        package.package_esp_idf(self.project, self.build, "v5.5.5", value, self.output)
+                        package.package_esp_idf(self.project, self.build, "v6.1.1", value, self.output)
         for extra, write, expected in ((["--chip", "esp32p4", "--port", "COM9"], [], "--port"), (["--chip", "esp32p4"], ["erase_flash"], "erase_flash")):
             with self.subTest(extra=extra, write=write):
                 self.write_flasher({"0x1000": "boot.bin"}, extra, write)
                 with patch.object(package.Path, "cwd", return_value=self.root):
                     with self.assertRaises(ValueError):
-                        package.package_esp_idf(self.project, self.build, "v5.5.5", "default", self.output)
+                        package.package_esp_idf(self.project, self.build, "v6.1.1", "default", self.output)
 
     def test_requires_one_matching_generated_chip_option(self) -> None:
         cases = (
@@ -170,7 +161,7 @@ class PackageFirmwareTests(unittest.TestCase):
                 self.write_flasher({"0x1000": "boot.bin"}, extra)
                 with patch.object(package.Path, "cwd", return_value=self.root):
                     with self.assertRaises(ValueError):
-                        package.package_esp_idf(self.project, self.build, "v5.5.5", "default", self.output)
+                        package.package_esp_idf(self.project, self.build, "v6.1.1", "default", self.output)
 
 
 if __name__ == "__main__":

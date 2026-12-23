@@ -12,7 +12,6 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $python = Get-Command python -ErrorAction SilentlyContinue
 $usePyLauncher = $false
 if (-not $python) {
@@ -40,5 +39,5 @@ if ($RunId) {
     if ($RunId -notmatch '^[1-9]\d*$') { throw 'RunId must be a positive integer.' }
     [void]$arguments.Add('--run-id'); [void]$arguments.Add($RunId)
 }
-if ($usePyLauncher) { & $python.Source -3 (Join-Path $root 'scripts\ci_firmware.py') @arguments } else { & $python.Source (Join-Path $root 'scripts\ci_firmware.py') @arguments }
+if ($usePyLauncher) { & $python.Source -3 (Join-Path $PSScriptRoot 'ci_firmware.py') @arguments } else { & $python.Source (Join-Path $PSScriptRoot 'ci_firmware.py') @arguments }
 exit $LASTEXITCODE

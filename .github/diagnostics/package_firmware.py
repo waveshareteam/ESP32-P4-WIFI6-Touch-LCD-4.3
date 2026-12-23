@@ -18,7 +18,7 @@ BOARD = "ESP32-P4-WIFI6-Touch-LCD-4.3"
 CHIP = "esp32p4"
 BAUD = 921600
 MAX_FLASH_BYTES = 32 * 1024 * 1024
-WORKFLOW = "esp-idf-examples.yml"
+WORKFLOW = "diagnostics.yml"
 SAFE_SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 FRAMEWORK_VERSION = re.compile(r"^v\d+\.\d+\.\d+$")
 PROTECTED_ESPTOOL_TOKENS = {
@@ -140,18 +140,17 @@ def generated_esptool_args(values: object, framework_version: str) -> list[str]:
     if values.get("chip") != CHIP or not isinstance(values.get("stub", False), bool):
         raise ValueError("flasher_args.json must specify esp32p4 and a boolean stub setting")
     result: list[str] = []
-    idf_v5 = framework_version.startswith("v5.")
     for name, allowed in (
         ("before", {"default_reset", "no_reset", "default-reset", "no-reset"}),
         ("after", {"hard_reset", "no_reset", "hard-reset", "no-reset"}),
     ):
         value = values.get(name)
         if value is not None:
-            if value not in allowed or (idf_v5 and "-" in value):
+            if value not in allowed:
                 raise ValueError(f"unsupported {name} setting")
             result.extend((f"--{name}", value))
-    if values.get("stub"):
-        result.append("--stub")
+    if values.get("stub") is False:
+        result.append("--no-stub")
     return result
 
 

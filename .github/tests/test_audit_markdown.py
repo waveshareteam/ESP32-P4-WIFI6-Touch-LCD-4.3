@@ -27,7 +27,7 @@ EN_HOME = """<div align="center">
     <a href="https://example.invalid/releases"><img alt="Latest Release" src="https://example.invalid/release.svg"></a>
     <a href="LICENSE"><img alt="License" src="https://example.invalid/license.svg"></a>
   </p>
-  <p><a href="README_ZH.md">简体中文</a> · <a href="https://example.invalid/product">🌐 Product Page</a> · <a href="docs/guide.md">📚 Documentation</a> · <a href="https://example.invalid/releases">📦 Firmware</a> · <a href="docs/guide.md">🚀 Quick Start</a> · <a href="examples/esp-idf/">🧩 ESP-IDF</a> · <a href="examples/arduino/">🔧 Arduino</a></p>
+  <p><a href="README_ZH.md">简体中文</a> · <a href="https://example.invalid/product">🛒 Product Page</a> · <a href="docs/guide.md">📖 Documentation</a> · <a href="https://example.invalid/releases">📦 Firmware</a> · <a href="docs/guide.md">🚀 Quick Start</a> · <a href="examples/esp-idf/">🧩 ESP-IDF</a> · <a href="examples/arduino/">🔧 Arduino</a></p>
   <img src="assets/hero.png" alt="Demo Board" width="500">
 </div>
 
@@ -48,7 +48,7 @@ ZH_HOME = """<div align="center">
     <a href="https://example.invalid/releases"><img alt="最新版本" src="https://example.invalid/release.svg"></a>
     <a href="LICENSE"><img alt="许可证" src="https://example.invalid/license.svg"></a>
   </p>
-  <p><a href="README.md">English</a> · <a href="https://zh.example.invalid/product">🌐 产品页面</a> · <a href="docs/guide_ZH.md">📚 产品文档</a> · <a href="https://example.invalid/releases">📦 固件</a> · <a href="docs/guide_ZH.md">🚀 快速开始</a> · <a href="examples/esp-idf/">🧩 ESP-IDF</a> · <a href="examples/arduino/">🔧 Arduino</a></p>
+  <p><a href="README.md">English</a> · <a href="https://zh.example.invalid/product">🛒 产品页面</a> · <a href="docs/guide_ZH.md">📖 产品文档</a> · <a href="https://example.invalid/releases">📦 固件</a> · <a href="docs/guide_ZH.md">🚀 快速开始</a> · <a href="examples/esp-idf/">🧩 ESP-IDF</a> · <a href="examples/arduino/">🔧 Arduino</a></p>
   <img src="assets/hero.png" alt="Demo Board" width="500">
 </div>
 
@@ -256,7 +256,7 @@ class MarkdownAuditTests(unittest.TestCase):
         self.write(
             "README.md",
             EN_HOME.replace("<h1>Demo Board</h1>", "<h1>🚀 Demo Board</h1>")
-            .replace("🌐 Product Page", "Product Page")
+            .replace("🛒 Product Page", "Product Page")
             .replace("### ESP-IDF", "### 🧩 ESP-IDF"),
         )
         self.write("README_ZH.md", ZH_HOME.replace("## ✨ 概述", "## 📚 概述"))

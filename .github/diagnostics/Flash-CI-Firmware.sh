@@ -9,4 +9,4 @@ else
   echo "Python 3 is required." >&2
   exit 127
 fi
-exec "$PYTHON" "$SCRIPT_DIR/scripts/ci_firmware.py" "$@"
+exec "$PYTHON" "$SCRIPT_DIR/ci_firmware.py" "$@"

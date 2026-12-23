@@ -34,7 +34,7 @@ MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
 MAX_ZIP_ENTRIES = 128
 MAX_ZIP_ENTRY_BYTES = 64 * 1024 * 1024
 MAX_ZIP_TOTAL_BYTES = 256 * 1024 * 1024
-WORKFLOW = "esp-idf-examples.yml"
+WORKFLOW = "diagnostics.yml"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 OFFSET = re.compile(r"^0x[0-9a-fA-F]+$")
 PROTECTED = {"--port", "-p", "--chip", "-c", "--baud", "-b", "write_flash", "write-flash", "erase_flash", "erase-flash"}
@@ -60,7 +60,7 @@ class Lane:
 
 
 def repo_root() -> Path:
-    return Path(__file__).resolve().parent.parent
+    return Path(__file__).resolve().parents[2]
 
 
 def run(command: list[str], cwd: Path | None = None) -> str:
@@ -127,7 +127,7 @@ def local_identity(root: Path) -> tuple[str, str, str]:
 def load_catalog(root: Path | None = None) -> list[Lane]:
     """Derive the CI artifact catalog from the authoritative discovery module."""
     root = root or repo_root()
-    path = root / ".github" / "scripts" / "discover_esp_idf_examples.py"
+    path = root / ".github" / "scripts" / "variants.py"
     spec = importlib.util.spec_from_file_location("ci_discovery", path)
     if not spec or not spec.loader:
         raise SafetyError("unable to load the repository CI discovery module")
@@ -348,7 +348,7 @@ def validate_args(values: Any, field: str) -> list[str]:
     index = 0
     while index < len(values):
         flag = values[index]
-        if field == "flash.esptool_args" and flag == "--stub":
+        if field == "flash.esptool_args" and flag in ("--stub", "--no-stub"):
             result.append(flag); index += 1; continue
         if field == "flash.write_args" and flag == "--compress":
             result.append(flag); index += 1; continue
