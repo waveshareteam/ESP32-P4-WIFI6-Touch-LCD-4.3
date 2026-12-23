@@ -26,6 +26,7 @@ static esp_err_t prepare_i2c(void)
     return ESP_OK;
 }
 
+#ifdef CONFIG_ESP_BOARD_DEV_DISPLAY_LCD_SUPPORT
 esp_err_t lcd43_panel_init(esp_lcd_panel_handle_t *panel, esp_lcd_panel_io_handle_t *io)
 {
     const char *name = ESP_BOARD_DEVICE_NAME_DISPLAY_LCD;
@@ -133,6 +134,8 @@ esp_err_t lcd43_touch_init(esp_lcd_touch_handle_t *touch)
     return ESP_OK;
 }
 
+#endif
+
 // The media examples use Philips I2S. Keep the factory TDM layout separate.
 static esp_err_t prepare_audio(void)
 {
@@ -190,6 +193,8 @@ esp_codec_dev_handle_t lcd43_codec_init(const char *device)
     return handles->codec_dev;
 }
 
+
+#ifdef CONFIG_ESP_BOARD_DEV_FS_FAT_SUPPORT
 esp_err_t lcd43_mount_sd(void)
 {
     dev_fs_fat_config_t *base;
@@ -202,3 +207,4 @@ esp_err_t lcd43_mount_sd(void)
     static void *card;
     return dev_fs_fat_init(&cfg, sizeof(cfg), &card);
 }
+#endif
