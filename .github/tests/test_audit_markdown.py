@@ -624,7 +624,7 @@ class MarkdownAuditTests(unittest.TestCase):
         self.write("managed_components/pkg/README.md", "upstream\n")
         self.write("third_party/pkg/README.md", "upstream\n")
         self.write("libraries/pkg/README_CN.md", "upstream\n")
-        self.write("components/bsp_extra/README.md", "local wrapper\n")
+        self.write("components/usb_audio/README.md", "local wrapper\n")
         self.write("components/player_safe/player/README.md", "local safety wrapper\n")
         self.write("components/vendor_core/README.md", "vendored\n")
         config_path = self.root / "policy.json"
@@ -642,7 +642,7 @@ class MarkdownAuditTests(unittest.TestCase):
         self.assertEqual("managed_component", audit_markdown.classify("managed_components/pkg/README.md", config))
         self.assertEqual("third_party", audit_markdown.classify("third_party/pkg/README.md", config))
         self.assertEqual("embedded_upstream", audit_markdown.classify("libraries/pkg/README_CN.md", config))
-        self.assertEqual("first_party_wrapper", audit_markdown.classify("components/bsp_extra/README.md", config))
+        self.assertEqual("first_party_wrapper", audit_markdown.classify("components/usb_audio/README.md", config))
         self.assertEqual("first_party_wrapper", audit_markdown.classify("components/player_safe/player/README.md", config))
         self.assertEqual("embedded_upstream", audit_markdown.classify("components/vendor_core/README.md", config))
         report = self.report(

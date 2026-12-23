@@ -79,10 +79,10 @@ class RepositoryCheckTests(unittest.TestCase):
                 image = root / path
                 image.parent.mkdir(parents=True, exist_ok=True)
                 image.write_bytes(payload)
-            generated = root / "firmware/brookesia/build-local/generated.bin"
+            generated = root / "firmware/build-local/generated.bin"
             generated.parent.mkdir(parents=True)
             generated.write_bytes(b"ignored build output")
-            managed = root / "firmware/brookesia/managed_components/vendor/asset.bin"
+            managed = root / "firmware/managed_components/vendor/asset.bin"
             managed.parent.mkdir(parents=True)
             managed.write_bytes(b"ignored managed-component asset")
             kwargs = {"expected_images": expected_images}

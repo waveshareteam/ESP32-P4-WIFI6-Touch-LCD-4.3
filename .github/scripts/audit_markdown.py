@@ -96,7 +96,7 @@ DEFAULT_CONFIG = {
                 "overrides/**",
                 "**/overrides/**",
                 "**/*_safe/**",
-                "**/bsp_extra/**",
+                "**/usb_audio/**",
             ],
         },
         {
