@@ -53,7 +53,7 @@ esp_err_t app_video_main(i2c_master_bus_handle_t i2c_bus_handle)
             .sccb_config = {
                 .init_sccb = false,
                 .i2c_handle = i2c_bus_handle,
-                .freq      = CONFIG_BSP_I2C_CLK_SPEED_HZ,
+                .freq      = 400000,
             },
             .reset_pin = -1,
             .pwdn_pin  = -1,

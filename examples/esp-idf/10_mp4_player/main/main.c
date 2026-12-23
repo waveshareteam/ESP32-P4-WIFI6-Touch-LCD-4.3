@@ -14,13 +14,13 @@
 #include "esp_private/esp_cache_private.h"
 #include "esp_codec_dev.h"
 #include "driver/gpio.h"
-#include "bsp/esp-bsp.h"
+#include "lcd43.h"
 #include "app_stream_adapter.h"
 #include "sdkconfig.h"
 
 static const char *TAG = "main";
 
-#if CONFIG_BSP_LCD_COLOR_FORMAT_RGB888
+#if CONFIG_LCD43_RGB888
 #define DISPLAY_BYTES_PER_PIXEL 3
 #define DISPLAY_JPEG_CONFIG_DEFAULT() APP_STREAM_JPEG_CONFIG_DEFAULT_RGB888()
 #else
@@ -28,13 +28,13 @@ static const char *TAG = "main";
 #define DISPLAY_JPEG_CONFIG_DEFAULT() APP_STREAM_JPEG_CONFIG_DEFAULT_RGB565()
 #endif
 
-#define DISPLAY_BUFFER_SIZE (BSP_LCD_H_RES * BSP_LCD_V_RES * DISPLAY_BYTES_PER_PIXEL)
+#define DISPLAY_BUFFER_SIZE (LCD43_WIDTH * LCD43_HEIGHT * DISPLAY_BYTES_PER_PIXEL)
 
-#define MP4_FILENAME   BSP_SD_MOUNT_POINT "/" CONFIG_MP4_FILENAME
+#define MP4_FILENAME   "/sdcard" "/" CONFIG_MP4_FILENAME
 
 static esp_lcd_panel_handle_t lcd_panel;
 static esp_lcd_panel_io_handle_t lcd_io;
-static void *lcd_buffer[CONFIG_BSP_LCD_DPI_BUFFER_NUMS];
+static void *lcd_buffer[CONFIG_LCD43_DPI_BUFFER_NUMS];
 static SemaphoreHandle_t trans_sem = NULL;
 static app_stream_adapter_handle_t stream_adapter;
 static esp_codec_dev_handle_t g_audio_dev = NULL;  // Global audio device handle
@@ -77,12 +77,12 @@ void app_main()
     ESP_LOGI(TAG, "Starting onboard LCD media player application");
 
     // Initialize display
-    esp_err_t ret = bsp_display_new(NULL, &lcd_panel, &lcd_io);
+    esp_err_t ret = lcd43_panel_init(&lcd_panel, &lcd_io);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to initialize display: %s", esp_err_to_name(ret));
         return;
     }
-    bsp_display_backlight_on();
+    lcd43_backlight_on();
 
     // esp_lcd_panel_mirror(lcd_panel, true, true);
 
@@ -92,7 +92,7 @@ void app_main()
         return;
     }
     esp_lcd_dpi_panel_event_callbacks_t callbacks = {
-        .on_refresh_done = flush_dpi_panel_ready_callback,
+        .on_frame_buf_complete = flush_dpi_panel_ready_callback,
     };
     ret = esp_lcd_dpi_panel_register_event_callbacks(lcd_panel, &callbacks, NULL);
     if (ret != ESP_OK) {
@@ -102,9 +102,9 @@ void app_main()
         return;
     }
 
-    ESP_ERROR_CHECK(esp_lcd_dpi_panel_get_frame_buffer(lcd_panel, CONFIG_BSP_LCD_DPI_BUFFER_NUMS, &lcd_buffer[0], &lcd_buffer[1]));
+    ESP_ERROR_CHECK(esp_lcd_dpi_panel_get_frame_buffer(lcd_panel, CONFIG_LCD43_DPI_BUFFER_NUMS, &lcd_buffer[0], &lcd_buffer[1]));
 
-    ret = bsp_sdcard_mount();
+    ret = lcd43_mount_sd();
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to mount SD card");
         return;
@@ -112,7 +112,7 @@ void app_main()
 
     // Initialize audio codec
     ESP_LOGI(TAG, "Initializing audio codec...");
-    esp_codec_dev_handle_t audio_dev = bsp_audio_codec_speaker_init();
+    esp_codec_dev_handle_t audio_dev = lcd43_codec_init(ESP_BOARD_DEVICE_NAME_AUDIO_DAC);
     if (audio_dev == NULL) {
         ESP_LOGW(TAG, "Failed to initialize audio codec, continuing without audio");
         g_audio_dev = NULL;
@@ -132,7 +132,7 @@ void app_main()
         .frame_cb = display_decoded_frame,
         .user_data = custom_user_data,
         .decode_buffers = lcd_buffer,
-        .buffer_count = CONFIG_BSP_LCD_DPI_BUFFER_NUMS,
+        .buffer_count = CONFIG_LCD43_DPI_BUFFER_NUMS,
         .buffer_size = DISPLAY_BUFFER_SIZE,
         .audio_dev = audio_dev,
         .jpeg_config = DISPLAY_JPEG_CONFIG_DEFAULT()

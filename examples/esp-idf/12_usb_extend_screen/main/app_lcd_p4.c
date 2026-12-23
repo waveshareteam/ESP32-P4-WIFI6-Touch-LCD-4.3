@@ -28,8 +28,7 @@
 #include "driver/jpeg_decode.h"
 #include "app_lcd.h"
 #include "app_usb.h"
-#include "bsp/esp-bsp.h"
-#include "bsp/display.h"
+#include "lcd43.h"
 #include "sdkconfig.h"
 
 static const char *TAG = "app_lcd";
@@ -48,9 +47,9 @@ static jpeg_decode_cfg_t decode_cfg = {
     .rgb_order = JPEG_DEC_RGB_ELEMENT_ORDER_BGR,
 };
 
-#if (defined(CONFIG_LCD_PIXEL_FORMAT_RGB565) && !defined(CONFIG_BSP_LCD_COLOR_FORMAT_RGB565)) || \
-    (defined(CONFIG_LCD_PIXEL_FORMAT_RGB888) && !defined(CONFIG_BSP_LCD_COLOR_FORMAT_RGB888))
-#error "The application JPEG output format must match the BSP LCD color format"
+#if (defined(CONFIG_LCD_PIXEL_FORMAT_RGB565) && !defined(CONFIG_LCD43_RGB565)) || \
+    (defined(CONFIG_LCD_PIXEL_FORMAT_RGB888) && !defined(CONFIG_LCD43_RGB888))
+#error "The application JPEG output format must match the panel color format"
 #endif
 
 static uint32_t out_size = 0;
@@ -133,37 +132,6 @@ static esp_err_t app_lcd_validate_jpeg(const uint8_t *data, size_t length)
     return ESP_ERR_INVALID_ARG;
 }
 
-static void app_lcd_delete_display(bsp_lcd_handles_t *handles)
-{
-    if (handles->panel) {
-        esp_err_t err = esp_lcd_panel_del(handles->panel);
-        if (err != ESP_OK) {
-            ESP_LOGW(TAG, "Failed to delete LCD panel: %s", esp_err_to_name(err));
-        }
-        handles->panel = NULL;
-    }
-    if (handles->control) {
-        esp_err_t err = esp_lcd_panel_del(handles->control);
-        if (err != ESP_OK) {
-            ESP_LOGW(TAG, "Failed to delete LCD control panel: %s", esp_err_to_name(err));
-        }
-        handles->control = NULL;
-    }
-    if (handles->io) {
-        esp_err_t err = esp_lcd_panel_io_del(handles->io);
-        if (err != ESP_OK) {
-            ESP_LOGW(TAG, "Failed to delete LCD panel IO: %s", esp_err_to_name(err));
-        }
-        handles->io = NULL;
-    }
-    if (handles->mipi_dsi_bus) {
-        esp_err_t err = esp_lcd_del_dsi_bus(handles->mipi_dsi_bus);
-        if (err != ESP_OK) {
-            ESP_LOGW(TAG, "Failed to delete MIPI DSI bus: %s", esp_err_to_name(err));
-        }
-        handles->mipi_dsi_bus = NULL;
-    }
-}
 
 esp_err_t app_lcd_draw(uint8_t *buf, uint32_t len, uint16_t width, uint16_t height)
 {
@@ -235,41 +203,43 @@ esp_err_t app_lcd_init(void)
     esp_err_t ret = jpeg_new_decoder_engine(&decode_eng_cfg, &jpgd_handle);
     ESP_RETURN_ON_ERROR(ret, TAG, "JPEG decoder initialization failed");
 
-    bsp_display_config_t disp_config = {0};
-    bsp_lcd_handles_t display_handles = {0};
+    esp_lcd_panel_handle_t panel = NULL;
 
     ESP_LOGI(TAG, "Initialize MIPI DSI bus p4");
 
-    ret = bsp_display_new_with_handles(&disp_config, &display_handles);
+    ret = lcd43_panel_init(&panel, NULL);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Display initialization failed: %s", esp_err_to_name(ret));
         goto fail;
     }
 
 #if EXAMPLE_LCD_BUF_NUM == 1
-    ret = esp_lcd_dpi_panel_get_frame_buffer(display_handles.panel, 1, &lcd_buffer[0]);
+    ret = esp_lcd_dpi_panel_get_frame_buffer(panel, 1, &lcd_buffer[0]);
 #elif EXAMPLE_LCD_BUF_NUM == 2
-    ret = esp_lcd_dpi_panel_get_frame_buffer(display_handles.panel, 2, &lcd_buffer[0], &lcd_buffer[1]);
+    ret = esp_lcd_dpi_panel_get_frame_buffer(panel, 2, &lcd_buffer[0], &lcd_buffer[1]);
 #else
-    ret = esp_lcd_dpi_panel_get_frame_buffer(display_handles.panel, 3, &lcd_buffer[0], &lcd_buffer[1], &lcd_buffer[2]);
+    ret = esp_lcd_dpi_panel_get_frame_buffer(panel, 3, &lcd_buffer[0], &lcd_buffer[1], &lcd_buffer[2]);
 #endif
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to get LCD frame buffers: %s", esp_err_to_name(ret));
         goto fail;
     }
 
-    ret = bsp_display_backlight_on();
+    ret = lcd43_backlight_on();
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to turn on display backlight: %s", esp_err_to_name(ret));
         goto fail;
     }
 
-    display_handle = display_handles.panel;
+    display_handle = panel;
     init_ok = true;
     return ESP_OK;
 
 fail:
-    app_lcd_delete_display(&display_handles);
+    if (panel) {
+        esp_board_manager_deinit_device_by_name(ESP_BOARD_DEVICE_NAME_DISPLAY_LCD);
+        esp_board_manager_deinit_device_by_name(ESP_BOARD_DEVICE_NAME_LCD_BRIGHTNESS);
+    }
     memset(lcd_buffer, 0, sizeof(lcd_buffer));
     display_handle = NULL;
     if (jpgd_handle) {

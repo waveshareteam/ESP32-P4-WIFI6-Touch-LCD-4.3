@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: CC0-1.0
  */
 
-#include "bsp/esp-bsp.h"
+#include "lcd43_lvgl.h"
 #include "esp_brookesia.hpp"
 #include "boost/thread.hpp"
 #ifdef ESP_UTILS_LOG_TAG
@@ -23,31 +23,20 @@ extern "C" void app_main(void)
 {
     ESP_UTILS_LOGI("Display ESP-Brookesia phone demo");
 
-/*
-If you need to use the three-cache anti-tear configuration, you need to fix idf 5.5. Refer to: https://github.com/espressif/esp-iot-solution/blob/da973d162cc88736a4e05e6582393e666f221c2a/components/display/tools/esp_lvgl_adapter/README.md?plain=1#L671-L709 
-*/
 
-    bsp_display_cfg_t cfg = {
-        .lv_adapter_cfg = ESP_LV_ADAPTER_DEFAULT_CONFIG(),
-        .rotation = ESP_LV_ADAPTER_ROTATE_0,
-        .tear_avoid_mode = ESP_LV_ADAPTER_TEAR_AVOID_MODE_TRIPLE_PARTIAL,
-        .touch_flags = {
-            .swap_xy = 0,
-            .mirror_x = 0,
-            .mirror_y = 0}};
 
-    ESP_UTILS_CHECK_NULL_EXIT(bsp_display_start_with_config(&cfg), "Start display failed");
-    ESP_UTILS_CHECK_ERROR_EXIT(bsp_display_backlight_on(), "Turn on display backlight failed");
+    ESP_UTILS_CHECK_NULL_EXIT(lcd43_start_lvgl(NULL), "Start display failed");
+    ESP_UTILS_CHECK_ERROR_EXIT(lcd43_backlight_on(), "Turn on display backlight failed");
 
     /* Configure GUI lock */
     LvLock::registerCallbacks([](int timeout_ms)
                               {
-        esp_err_t ret = bsp_display_lock(timeout_ms);
+        esp_err_t ret = esp_lv_adapter_lock(timeout_ms);
         ESP_UTILS_CHECK_FALSE_RETURN(ret == ESP_OK, false, "Lock failed (timeout_ms: %d)", timeout_ms);
 
         return true; }, []()
                               {
-        bsp_display_unlock();
+        esp_lv_adapter_unlock();
         return true; });
     /* Create a phone object */
     Phone *phone = new (std::nothrow) Phone();
@@ -55,17 +44,17 @@ If you need to use the three-cache anti-tear configuration, you need to fix idf 
 
     /* Try using a stylesheet that corresponds to the resolution */
     Stylesheet *stylesheet = nullptr;
-    if ((BSP_LCD_H_RES == 480) && (BSP_LCD_V_RES == 800))
+    if ((LCD43_WIDTH == 480) && (LCD43_HEIGHT == 800))
     {
         stylesheet = new (std::nothrow) Stylesheet(STYLESHEET_480_800_DARK);
         ESP_UTILS_CHECK_NULL_EXIT(stylesheet, "Create stylesheet failed");
     }
-    else if ((BSP_LCD_H_RES == 1024) && (BSP_LCD_V_RES == 600))
+    else if ((LCD43_WIDTH == 1024) && (LCD43_HEIGHT == 600))
     {
         stylesheet = new (std::nothrow) Stylesheet(STYLESHEET_1024_600_DARK);
         ESP_UTILS_CHECK_NULL_EXIT(stylesheet, "Create stylesheet failed");
     }
-    else if ((BSP_LCD_H_RES == 800) && (BSP_LCD_V_RES == 1280))
+    else if ((LCD43_WIDTH == 800) && (LCD43_HEIGHT == 1280))
     {
         stylesheet = new (std::nothrow) Stylesheet(STYLESHEET_800_1280_DARK);
         ESP_UTILS_CHECK_NULL_EXIT(stylesheet, "Create stylesheet failed");
