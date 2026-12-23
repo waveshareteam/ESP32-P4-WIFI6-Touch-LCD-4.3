@@ -51,7 +51,11 @@ jobs:
             echo "compile=$(jq -r '.esp_idf.mode != "none"' "$RUNNER_TEMP/route.json")" >> "$GITHUB_OUTPUT"
           fi
       - name: Audit Markdown and public text
-        run: python3 .github/scripts/audit_markdown.py . --all --config .ci-template/defaults/markdown-audit.json
+        run: |
+          jq --slurpfile product .github/product.json \
+            '.classification_rules += $product[0].overrides.markdown_audit.classification_rules' \
+            .ci-template/defaults/markdown-audit.json > "$RUNNER_TEMP/markdown.json"
+          python3 .github/scripts/audit_markdown.py . --all --config "$RUNNER_TEMP/markdown.json"
       - id: examples
         env:
           PROFILE: ${{ inputs.profile || 'variants' }}

@@ -18,5 +18,22 @@
   },
   "board_manager": {
     "board": "esp32_p4_wifi6_touch_lcd_4_3"
+  },
+  "overrides": {
+    "ci_routing": {
+      "esp_idf_shared_patterns": [
+        "examples/common/**"
+      ]
+    },
+    "markdown_audit": {
+      "classification_rules": [
+        {
+          "category": "third_party",
+          "patterns": [
+            "examples/esp-idf/10_mp4_player/components/esp_extractor/README.md"
+          ]
+        }
+      ]
+    }
   }
 }
