@@ -84,6 +84,7 @@ jobs:
           idf.py bmgr -b "$BOARD"
           idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;$OVERLAYS" set-target "$IDF_TARGET" build
       - name: Package flashable CI artifact
+        shell: bash
         env:
           PACKAGE_GIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           PACKAGE_RUN_ID: ${{ github.run_id }}

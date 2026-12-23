@@ -77,7 +77,8 @@ static void calc_ppa_input_offset(uint32_t src_w, uint32_t src_h,
 void app_main(void)
 {
     disp = lcd43_start_lvgl(&display_panel);
-    lcd43_backlight_on();
+    ESP_ERROR_CHECK(disp ? ESP_OK : ESP_FAIL);
+    ESP_ERROR_CHECK(lcd43_backlight_on());
 
     ESP_ERROR_CHECK(esp_lv_adapter_set_dummy_draw(disp, dummy_draw_enabled));
 
