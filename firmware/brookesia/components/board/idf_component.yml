@@ -1,6 +1,6 @@
 dependencies:
   idf:
-    version: '>=5.5'
+    version: '==6.1.1'
 
   chmorgan/esp-audio-player:
     version: 1.1.0
@@ -22,16 +22,16 @@ dependencies:
     version: ^0.5.3
     public: true
 
-  # Co-processor firmware version query; main/idf_component.yml pins the exact release.
+  # Co-processor firmware version query; use the same host protocol range as the station example.
   espressif/esp_hosted:
-    version: ^1.4.7
+    version: ">=2.12,<3"
     public: true
 
   espressif/esp_wifi_remote:
-    version: 0.14.5
+    version: ">=1.6,<2"
     public: true
 
-description: Board support layer on esp_board_manager for ESP32-P4-WIFI6-Touch-LCD-XC
+description: Board support layer on esp_board_manager for ESP32-P4-WIFI6-Touch-LCD-4.3
 targets:
 - esp32p4
 version: 0.0.2
