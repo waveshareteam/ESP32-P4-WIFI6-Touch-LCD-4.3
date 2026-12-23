@@ -1,43 +1,30 @@
-# ESP-Brookesia phone demo
+# 11_esp_brookesia_phone
 
-[中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-This example runs an ESP-Brookesia phone-style shell and a locally registered
-Squareline application on the ESP32-P4-WIFI6-Touch-LCD-4.3. It starts the board
-display and touch stack, installs applications from the Brookesia registry, and
-updates the status-bar clock.
+## What It Does
 
-The required `brookesia_core` and `brookesia_app_squareline_demo` sources are
-already included under `components/`; cloning another ESP-Brookesia repository
-is not part of this example's build procedure.
+Launch the ESP-Brookesia phone interface.
 
-## Default configuration
+## Hardware Required
 
-The checked-in `sdkconfig.defaults` selects ESP32-P4, 32 MB QIO flash, PSRAM at
-200 MHz, and three display buffers. To keep the default footprint bounded, it
-disables the Brookesia AI framework, animation player, services, speaker system,
-and unused Boost libraries. Actions also compiles an explicit AI-enabled lane
-with both ESP-IDF `v5.5.5` and `v6.0.2` so that its conditional dependency path
-does not silently regress on either supported IDF line.
+ESP32-P4-WIFI6-Touch-LCD-4.3 development board.
 
-ESP-Brookesia in this repository is a preview integration. Actions proves that
-the code compiles with ESP-IDF `v5.5.5` and `v6.0.2`; layout, touch behavior,
-performance, and optional services still require testing on the 480 × 800 target
-board.
+## How to Run
 
-## Build, flash, and monitor
+Run in this directory with ESP-IDF v6.1.1.
 
-From this directory in an activated ESP-IDF environment:
-
-```console
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_4_3
 idf.py set-target esp32p4
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-Replace `PORT` with the board's USB-to-UART port. Press `Ctrl-]` to leave the
-monitor. Use `idf.py menuconfig` before building if you want to enable optional
-Brookesia subsystems; those features can add managed-component dependencies and
-increase flash, PSRAM, and task requirements.
+## Expected Result
 
-For issues specific to this product adaptation, use this repository's
-[issue tracker](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-4.3/issues).
+The clock updates in the status bar and you can open the bundled Squareline app.
+
+## Troubleshooting
+
+The Brookesia core and Squareline app are included. The optional AI framework is off by default.

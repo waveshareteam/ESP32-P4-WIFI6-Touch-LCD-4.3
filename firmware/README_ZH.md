@@ -32,4 +32,4 @@ ESP32-P4 rev1.3：
 python -m esptool --chip esp32p4 --port PORT write-flash 0x0 ESP32-P4-WIFI6-Touch-LCD-4.3_FactoryOnly_20260206.bin
 ```
 
-相关固件源码见 [`brookesia/`](brookesia/README_ZH.md)。
+相关固件源码见 [`examples/factory/`](../examples/factory/README_ZH.md)。
