@@ -9,7 +9,7 @@
 #include "esp_err.h"
 #include "linux/videodev2.h"
 #include "esp_video_device.h"
-#include "bsp/esp-bsp.h"
+#include "lcd43_lvgl.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -25,9 +25,9 @@ typedef enum {
     APP_VIDEO_FMT_YUV420 = V4L2_PIX_FMT_YUV420,
 } video_fmt_t;
 
-#if CONFIG_BSP_LCD_COLOR_FORMAT_RGB565
+#if CONFIG_LCD43_RGB565
 #define APP_VIDEO_FMT              (APP_VIDEO_FMT_RGB565)
-#elif CONFIG_BSP_LCD_COLOR_FORMAT_RGB888
+#elif CONFIG_LCD43_RGB888
 #define APP_VIDEO_FMT              (APP_VIDEO_FMT_RGB888)
 #endif
 

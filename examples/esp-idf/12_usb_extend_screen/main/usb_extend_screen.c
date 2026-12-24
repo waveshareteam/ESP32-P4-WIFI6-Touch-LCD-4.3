@@ -5,8 +5,7 @@
  */
 
 #include <stdio.h>
-#include "bsp/esp-bsp.h"
-#include "bsp/touch.h"
+#include "lcd43.h"
 #include "esp_lcd_touch.h"
 #include "app_usb.h"
 #include "usb_descriptors.h"

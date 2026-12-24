@@ -1,0 +1,6 @@
+menu "USB audio"
+    config USB_AUDIO_I2S_PORT
+        int "I2S peripheral index"
+        range 0 1
+        default 1
+endmenu

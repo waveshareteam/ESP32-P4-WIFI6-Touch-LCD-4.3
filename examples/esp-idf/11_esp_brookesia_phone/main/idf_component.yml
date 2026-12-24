@@ -1,7 +1,0 @@
-## IDF Component Manager Manifest File
-dependencies:
-  ## Required IDF version
-  idf: ">=5.3"
-
-  waveshare/esp32_p4_wifi6_touch_lcd_4_3:
-    version: "==1.0.1"

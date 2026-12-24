@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README_ZH.md)
 
-Factory firmware for the ESP32-P4-WIFI6-Touch-LCD-4.3. Each BIN is a merged image flashed at `0x0`; the date in its file name is its version. 
+Factory firmware for the ESP32-P4-WIFI6-Touch-LCD-4.3. Each BIN is a merged image flashed at `0x0`; the date in its file name is its version.
 
 Select the firmware for your **ESP32-P4 chip revision**, which is distinct from the PCB revision. The 20261106 firmware is for rev3.2; the 20260206 firmware is for rev1.3.
 
@@ -32,4 +32,4 @@ ESP32-P4 rev1.3:
 python -m esptool --chip esp32p4 --port PORT write-flash 0x0 ESP32-P4-WIFI6-Touch-LCD-4.3_FactoryOnly_20260206.bin
 ```
 
-Related firmware source is in [`brookesia/`](brookesia/).
+Related firmware source is in [`examples/factory/`](../examples/factory/).

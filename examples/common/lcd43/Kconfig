@@ -1,0 +1,14 @@
+menu "LCD example settings"
+    config LCD43_DPI_BUFFER_NUMS
+        int "DPI frame buffers"
+        range 1 3
+        default 3
+    choice LCD43_PIXEL_FORMAT
+        prompt "Panel pixel format"
+        default LCD43_RGB565
+        config LCD43_RGB565
+            bool "RGB565"
+        config LCD43_RGB888
+            bool "RGB888"
+    endchoice
+endmenu

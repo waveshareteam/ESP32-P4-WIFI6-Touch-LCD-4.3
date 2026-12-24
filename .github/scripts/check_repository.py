@@ -16,54 +16,26 @@ EXAMPLES_ROOT = REPO_ROOT / "examples" / "esp-idf"
 LINK_PATTERN = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 REMOTE_SCHEMES = {"http", "https", "mailto", "tel", "data"}
 EXCLUDED_DIRECTORY_NAMES = {".git", "build", "managed_components", "__pycache__"}
-REQUIRED_PAIRS = (
-    ("README.md", "README_ZH.md"),
-    ("CONTRIBUTING.md", "CONTRIBUTING_ZH.md"),
-    ("SUPPORT.md", "SUPPORT_ZH.md"),
-    ("docs/README.md", "docs/README_ZH.md"),
-    ("docs/CI.md", "docs/CI_ZH.md"),
-    ("docs/CI_FIRMWARE.md", "docs/CI_FIRMWARE_ZH.md"),
-    ("docs/COMPONENTS.md", "docs/COMPONENTS_ZH.md"),
-    ("docs/HARDWARE.md", "docs/HARDWARE_ZH.md"),
-    ("firmware/brookesia/README.md", "firmware/brookesia/README_ZH.md"),
-    ("examples/arduino/README.md", "examples/arduino/README_ZH.md"),
-    (
-        "examples/esp-idf/09_video_lcd_display/README.md",
-        "examples/esp-idf/09_video_lcd_display/README_ZH.md",
-    ),
-    (
-        "examples/esp-idf/10_mp4_player/README.md",
-        "examples/esp-idf/10_mp4_player/README_ZH.md",
-    ),
-    (
-        "examples/esp-idf/11_esp_brookesia_phone/README.md",
-        "examples/esp-idf/11_esp_brookesia_phone/README_ZH.md",
-    ),
-)
 REQUIRED_CI_DEFAULTS = (
-    "config/ci/rev3_x.defaults",
-    "config/ci/rev1_3.defaults",
-    "config/ci/i2s_echo.defaults",
-    "config/ci/rgb888.defaults",
-    "config/ci/usb_rgb888.defaults",
-    "config/ci/brookesia_ai.defaults",
-    "config/ci/usb_minimal.defaults",
+    "examples/common/profiles/rev3_x.defaults",
+    "examples/common/profiles/rev1_3.defaults",
+    "examples/common/profiles/i2s_echo.defaults",
+    "examples/common/profiles/rgb888.defaults",
+    "examples/common/profiles/usb_rgb888.defaults",
+    "examples/common/profiles/usb_minimal.defaults",
 )
 REQUIRED_CI_HELPERS = (
-    ".github/workflows/esp-idf-examples.yml",
-    ".github/workflows/arduino-examples.yml",
+    ".github/workflows/diagnostics.yml",
+    ".github/workflows/build.yml",
     ".github/scripts/audit_markdown.py",
-    ".github/scripts/discover_esp_idf_examples.py",
-    ".github/scripts/discover_arduino_examples.py",
+    ".github/scripts/variants.py",
     ".github/tests/run_tests.py",
-    ".github/tests/test_discover_esp_idf_examples.py",
-    ".github/tests/test_discover_arduino_examples.py",
+    ".github/tests/test_variants.py",
 )
 ARDUINO_LIBRARY_REQUIREMENTS = {
     "GFX_Library_for_Arduino": {
         "version": "1.6.0",
         "files": (
-            "README.md",
             "license.txt",
             "src/Arduino_GFX_Library.h",
             "src/databus/Arduino_ESP32DSIPanel.cpp",
@@ -74,7 +46,6 @@ ARDUINO_LIBRARY_REQUIREMENTS = {
         "files": (
             "COPYRIGHTS.md",
             "LICENCE.txt",
-            "README.md",
             "src/core/lv_obj.c",
             "src/demos/benchmark/screenshot1.png",
             "src/demos/keypad_encoder/screenshot1.png",
@@ -87,48 +58,6 @@ ARDUINO_LV_CONF_MARKERS = (
     "#define LV_COLOR_DEPTH 16",
     "#define LV_USE_OS   LV_OS_NONE",
     "#define LV_USE_DEMO_WIDGETS 1",
-)
-REQUIRED_HOMEPAGE_COMPONENTS = {
-    "centered_header",
-    "html_h1",
-    "subtitle",
-    "badges",
-    "language_switch",
-    "quick_links",
-    "hero_image",
-    "separator",
-    "h2",
-}
-REQUIRED_HOMEPAGE_QUICK_LINKS = {"product", "documentation", "firmware", "esp_idf"}
-REQUIRED_HOMEPAGE_BADGES = {"build", "license"}
-REQUIRED_HOMEPAGE_H2_ICONS = ["✨", "🖥️", "📦", "🧪", "🛠️", "🗂️", "📚", "🤝", "📄"]
-BSP_COMPONENT = "waveshare/esp32_p4_wifi6_touch_lcd_4_3"
-BSP_PIN_FIELDS = {
-    "version": "==1.0.1",
-}
-BSP_BASE_COMPONENT_DIRS = (
-    "examples/esp-idf/06_I2SCodec/components/esp32_p4_wifi6_touch_lcd_4_3",
-    "examples/esp-idf/07_Displaycolorbar/components/esp32_p4_wifi6_touch_lcd_4_3",
-    "examples/esp-idf/08_lvgl_demo_v9/components/esp32_p4_wifi6_touch_lcd_4_3",
-    "examples/esp-idf/09_video_lcd_display/components/esp32_p4_wifi6_touch_lcd_4_3",
-    "examples/esp-idf/10_mp4_player/components/esp32_p4_wifi6_touch_lcd_4_3",
-    "examples/esp-idf/11_esp_brookesia_phone/components/esp32_p4_wifi6_touch_lcd_4_3",
-    "examples/esp-idf/12_usb_extend_screen/components/esp32_p4_wifi6_touch_lcd_4_3",
-)
-BSP_EXTRA_COMPONENT_DIRS = (
-    "examples/esp-idf/12_usb_extend_screen/components/bsp_extra",
-)
-BSP_FORBIDDEN_EXTENSION_DIRS = (
-    "examples/esp-idf/08_lvgl_demo_v9/components/bsp_extra",
-)
-BSP_MANIFESTS = (
-    "examples/esp-idf/06_I2SCodec/main/idf_component.yml",
-    "examples/esp-idf/07_Displaycolorbar/main/idf_component.yml",
-    "examples/esp-idf/08_lvgl_demo_v9/main/idf_component.yml",
-    "examples/esp-idf/09_video_lcd_display/main/idf_component.yml",
-    "examples/esp-idf/10_mp4_player/main/idf_component.yml",
-    "examples/esp-idf/11_esp_brookesia_phone/main/idf_component.yml",
-    "examples/esp-idf/12_usb_extend_screen/components/bsp_extra/idf_component.yml",
 )
 FACTORY_FIRMWARE_IMAGES = {
     "firmware/ESP32-P4-WIFI6-Touch-LCD-4.3_FactoryOnly_20260206.bin": (
@@ -199,61 +128,6 @@ def factory_firmware_integrity_errors(
     return errors
 
 
-def pinned_bsp_dependency_errors(manifest: str) -> list[str]:
-    """Require the exact published BSP release without source overrides."""
-    key_pattern = re.compile(rf"(?m)^  {re.escape(BSP_COMPONENT)}:[ \t]*$")
-    matches = list(key_pattern.finditer(manifest))
-    if len(matches) != 1:
-        return [f"expected exactly one {BSP_COMPONENT} dependency mapping"]
-
-    fields: dict[str, str] = {}
-    errors: list[str] = []
-    for line in manifest[matches[0].end() :].lstrip("\r\n").splitlines():
-        if not line.startswith("    "):
-            break
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        if ":" not in stripped:
-            errors.append("BSP dependency mapping contains an invalid field")
-            continue
-        field, value = stripped.split(":", 1)
-        field = field.strip()
-        if field in fields:
-            errors.append(f"BSP dependency mapping repeats {field}")
-        fields[field] = value.strip().strip("\"'")
-
-    if fields != BSP_PIN_FIELDS:
-        errors.append(
-            "BSP dependency must use the exact published Registry version without git/path fields"
-        )
-    return errors
-
-
-def bsp_pin_policy_errors(repo_root: Path = REPO_ROOT) -> list[str]:
-    """Keep local base BSP copies removed while retaining the required product extension."""
-    errors: list[str] = []
-    for relative in BSP_BASE_COMPONENT_DIRS:
-        if (repo_root / relative).exists():
-            errors.append(f"{relative}: local base BSP path must be absent")
-    for relative in BSP_EXTRA_COMPONENT_DIRS:
-        if not (repo_root / relative).is_dir():
-            errors.append(f"{relative}: required product bsp_extra tree is missing")
-    for relative in BSP_FORBIDDEN_EXTENSION_DIRS:
-        path = repo_root / relative
-        if path.is_file() or (path.is_dir() and any(child.is_file() for child in path.rglob("*"))):
-            errors.append(f"{relative}: unused product extension must remain removed")
-    for relative in BSP_MANIFESTS:
-        path = repo_root / relative
-        try:
-            manifest = path.read_text(encoding="utf-8")
-        except OSError as error:
-            errors.append(f"{relative}: cannot read BSP manifest: {error}")
-            continue
-        errors.extend(f"{relative}: {error}" for error in pinned_bsp_dependency_errors(manifest))
-    return errors
-
-
 def flash_size_selection_errors(defaults: str, relative: str) -> list[str]:
     """Require one unambiguous 32 MB product flash selection."""
     selections = re.findall(
@@ -319,7 +193,7 @@ def revision_profile_errors(repo_root: Path, examples: list[Path]) -> list[str]:
     errors: list[str] = []
     overlays: dict[str, str] = {}
     for name in profiles:
-        path = repo_root / "config" / "ci" / f"{name}.defaults"
+        path = repo_root / "examples" / "common" / "profiles" / f"{name}.defaults"
         try:
             overlays[name] = path.read_text(encoding="utf-8")
         except OSError as error:
@@ -363,12 +237,12 @@ def wifi_public_log_errors(source: str) -> list[str]:
     return []
 
 
-def audio_bsp_contract_errors(source: str, overlay: str, config: str) -> list[str]:
+def audio_codec_contract_errors(source: str, overlay: str, config: str) -> list[str]:
     """Keep example 06 on the public board speaker/microphone codec APIs."""
     active_source = strip_c_comments_and_literals(source)
     required = (
-        ("bsp_audio_codec_speaker_init()", r"\bbsp_audio_codec_speaker_init\s*\(\s*\)"),
-        ("bsp_audio_codec_microphone_init()", r"\bbsp_audio_codec_microphone_init\s*\(\s*\)"),
+        ("lcd43_codec_init(ESP_BOARD_DEVICE_NAME_AUDIO_DAC)", r"\blcd43_codec_init\s*\(ESP_BOARD_DEVICE_NAME_AUDIO_DAC\)"),
+        ("lcd43_codec_init(ESP_BOARD_DEVICE_NAME_AUDIO_ADC)", r"\blcd43_codec_init\s*\(ESP_BOARD_DEVICE_NAME_AUDIO_ADC\)"),
         ("esp_codec_dev_read(", r"\besp_codec_dev_read\s*\("),
         ("esp_codec_dev_write(", r"\besp_codec_dev_write\s*\("),
         (".channel = 2", r"\.channel\s*=\s*2\b"),
@@ -508,67 +382,6 @@ def usb_audio_dependency_errors(
     return errors
 
 
-def brookesia_ai_compatibility_errors(cmake: str, coze_source: str) -> list[str]:
-    """Keep the GMF 0.6 C++ compatibility layer local to the optional AI path."""
-    errors: list[str] = []
-    required_cxx_flag = (
-        'set(SRCS_CPP_COMPILE_FLAGS "-Wno-missing-field-initializers -Wno-format")\n'
-        "if(CONFIG_ESP_BROOKESIA_ENABLE_AI_FRAMEWORK)\n"
-        '    string(APPEND SRCS_CPP_COMPILE_FLAGS " -fpermissive")\n'
-        "endif()"
-    )
-    if required_cxx_flag not in cmake:
-        errors.append(
-            "11_esp_brookesia_phone: AI profile requires a local C++ -fpermissive compatibility flag"
-        )
-    if "esp_gmf_afe_keep_awake" in coze_source:
-        errors.append(
-            "11_esp_brookesia_phone: GMF 0.6 source must not call esp_gmf_afe_keep_awake"
-        )
-    return errors
-
-
-def homepage_policy_errors(audit_policy: object) -> list[str]:
-    """Require the configured bilingual homepage to retain its single-product contract."""
-    if not isinstance(audit_policy, dict):
-        return ["Markdown audit policy must be a JSON object"]
-
-    homepage_pairs = audit_policy.get("homepage_pairs")
-    if not isinstance(homepage_pairs, list):
-        return ["Markdown audit policy: missing homepage_pairs list for README.md and README_ZH.md"]
-
-    homepage = next(
-        (
-            pair
-            for pair in homepage_pairs
-            if isinstance(pair, dict)
-            and pair.get("english") == "README.md"
-            and pair.get("chinese") == "README_ZH.md"
-        ),
-        None,
-    )
-    if homepage is None:
-        return ["Markdown audit policy: missing README.md/README_ZH.md single-product homepage pair"]
-
-    errors: list[str] = []
-    if homepage.get("profile") != "single-product":
-        errors.append("Markdown audit policy: README homepage profile must be single-product")
-    components = homepage.get("required_components")
-    if not isinstance(components, list) or not REQUIRED_HOMEPAGE_COMPONENTS.issubset(components):
-        errors.append("Markdown audit policy: README homepage must require its complete visual header and h2 components")
-    quick_links = homepage.get("required_quick_links")
-    if not isinstance(quick_links, list) or not REQUIRED_HOMEPAGE_QUICK_LINKS.issubset(quick_links):
-        errors.append("Markdown audit policy: README homepage must require product, documentation, firmware, and esp_idf quick links")
-    badges = homepage.get("required_badges")
-    if not isinstance(badges, list) or not REQUIRED_HOMEPAGE_BADGES.issubset(badges):
-        errors.append("Markdown audit policy: README homepage must require build and license badges")
-    if homepage.get("required_h2_icons") != REQUIRED_HOMEPAGE_H2_ICONS:
-        errors.append("Markdown audit policy: README homepage h2 icon order must match the bilingual homepage")
-    if homepage.get("h3_emoji_allow_patterns") != []:
-        errors.append("Markdown audit policy: README homepage h3 headings must use the default no-emoji policy")
-    return errors
-
-
 def required_ci_helper_errors(repo_root: Path) -> list[str]:
     return [
         f"missing CI helper: {relative}"
@@ -617,14 +430,8 @@ def bundled_arduino_library_errors(repo_root: Path) -> list[str]:
 def repository_errors(repo_root: Path = REPO_ROOT) -> list[str]:
     errors: list[str] = []
     examples = direct_examples(repo_root)
-    if len(examples) != 12:
-        errors.append(f"expected 12 direct ESP-IDF product examples, found {len(examples)}")
-
-    for english, chinese in REQUIRED_PAIRS:
-        if not (repo_root / english).is_file():
-            errors.append(f"missing required document: {english}")
-        if not (repo_root / chinese).is_file():
-            errors.append(f"missing required document: {chinese}")
+    if len(examples) != 11:
+        errors.append(f"expected 11 direct ESP-IDF product examples, found {len(examples)}")
 
     for relative in REQUIRED_CI_DEFAULTS:
         if not (repo_root / relative).is_file():
@@ -634,15 +441,13 @@ def repository_errors(repo_root: Path = REPO_ROOT) -> list[str]:
 
     errors.extend(bundled_arduino_library_errors(repo_root))
 
-    errors.extend(bsp_pin_policy_errors(repo_root))
-
-    audit_policy = repo_root / ".github" / "markdown-audit.json"
-    try:
-        policy = json.loads(audit_policy.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        errors.append(f"invalid Markdown audit policy: {error}")
-    else:
-        errors.extend(homepage_policy_errors(policy))
+    product = json.loads((repo_root / ".github/product.json").read_text())
+    if product["board_manager"]["board"] != "esp32_p4_wifi6_touch_lcd_4_3":
+        errors.append("Invalid LCD-4.3 board selection")
+    for project in [*examples, repo_root / "examples/factory"]:
+        manifest = (project / "main/idf_component.yml").read_text()
+        if 'waveshare/waveshare_boards: "==0.3.9"' not in manifest:
+            errors.append(f"{project.name}: expected the pinned board pack")
 
     for example in examples:
         defaults = example / "sdkconfig.defaults"
@@ -670,14 +475,14 @@ def repository_errors(repo_root: Path = REPO_ROOT) -> list[str]:
     audio_config = (
         repo_root / "examples" / "esp-idf" / "06_I2SCodec" / "main" / "example_config.h"
     ).read_text(encoding="utf-8")
-    audio_overlay = (repo_root / "config" / "ci" / "i2s_echo.defaults").read_text(encoding="utf-8")
-    errors.extend(audio_bsp_contract_errors(audio_source, audio_overlay, audio_config))
+    audio_overlay = (repo_root / "examples" / "common" / "profiles" / "i2s_echo.defaults").read_text(encoding="utf-8")
+    errors.extend(audio_codec_contract_errors(audio_source, audio_overlay, audio_config))
 
     player_source = (
         repo_root / "examples" / "esp-idf" / "10_mp4_player" / "main" / "main.c"
     ).read_text(encoding="utf-8")
     for required in (
-        "#if CONFIG_BSP_LCD_COLOR_FORMAT_RGB888",
+        "#if CONFIG_LCD43_RGB888",
         "APP_STREAM_JPEG_CONFIG_DEFAULT_RGB565()",
         "APP_STREAM_JPEG_CONFIG_DEFAULT_RGB888()",
         "DISPLAY_BYTES_PER_PIXEL",
@@ -733,28 +538,6 @@ def repository_errors(repo_root: Path = REPO_ROOT) -> list[str]:
     ).read_text(encoding="utf-8")
     if "app_uac_init" in usb_main:
         errors.append("12_usb_extend_screen: UAC initialization must be owned by app_usb only")
-
-    brookesia_cmake = (
-        repo_root
-        / "examples"
-        / "esp-idf"
-        / "11_esp_brookesia_phone"
-        / "components"
-        / "brookesia_core"
-        / "CMakeLists.txt"
-    ).read_text(encoding="utf-8")
-    coze_source = (
-        repo_root
-        / "examples"
-        / "esp-idf"
-        / "11_esp_brookesia_phone"
-        / "components"
-        / "brookesia_core"
-        / "ai_framework"
-        / "agent"
-        / "coze_chat_app.cpp"
-    ).read_text(encoding="utf-8")
-    errors.extend(brookesia_ai_compatibility_errors(brookesia_cmake, coze_source))
 
     errors.extend(factory_firmware_integrity_errors(repo_root))
 

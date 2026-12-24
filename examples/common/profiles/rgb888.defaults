@@ -1,0 +1,3 @@
+# Exercise the alternate MIPI-DSI/LVGL color path.
+# CONFIG_LCD43_RGB565 is not set
+CONFIG_LCD43_RGB888=y

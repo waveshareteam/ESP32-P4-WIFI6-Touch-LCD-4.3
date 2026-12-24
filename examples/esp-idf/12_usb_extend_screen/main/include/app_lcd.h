@@ -12,16 +12,16 @@
 #include "freertos/task.h"
 #include "esp_err.h"
 #include "esp_lcd_panel_ops.h"
-#include "bsp/esp-bsp.h"
+#include "lcd43.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define EXAMPLE_LCD_H_RES                   (BSP_LCD_H_RES)
-#define EXAMPLE_LCD_V_RES                   (BSP_LCD_V_RES)
+#define EXAMPLE_LCD_H_RES                   (LCD43_WIDTH)
+#define EXAMPLE_LCD_V_RES                   (LCD43_HEIGHT)
 
-#define EXAMPLE_LCD_BUF_NUM                 (CONFIG_BSP_LCD_DPI_BUFFER_NUMS)
+#define EXAMPLE_LCD_BUF_NUM                 (CONFIG_LCD43_DPI_BUFFER_NUMS)
 
 #if CONFIG_LCD_PIXEL_FORMAT_RGB565
 #define EXAMPLE_LCD_BIT_PER_PIXEL           (16)

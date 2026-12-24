@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).parents[2]
-CORE_PATH = ROOT / "scripts" / "ci_firmware.py"
+CORE_PATH = ROOT / ".github" / "diagnostics" / "ci_firmware.py"
 SPEC = importlib.util.spec_from_file_location("ci_firmware", CORE_PATH)
 assert SPEC and SPEC.loader
 core = importlib.util.module_from_spec(SPEC)
@@ -41,25 +41,22 @@ class CiFirmwareTests(unittest.TestCase):
         for bad in ("https://example.invalid/owner/repository", "https://github.com/owner/repo?x=1", "git@github.com:owner/repo;bad"):
             with self.assertRaises(core.SafetyError): core.parse_github_origin(bad)
 
-    def test_catalog_is_exact_authoritative_41_lane_names(self) -> None:
+    def test_catalog_contains_all_18_diagnostic_packages(self) -> None:
         names = {lane.artifact for lane in core.load_catalog(ROOT)}
         expected = set()
-        examples = ("01_HowToCreateProject", "02_HelloWorld", "03_i2c_tools", "04_wifistation", "05_sdmmc", "06_I2SCodec", "07_Displaycolorbar", "08_lvgl_demo_v9", "09_video_lcd_display", "10_mp4_player", "11_esp_brookesia_phone", "12_usb_extend_screen")
+        examples = ("01_HowToCreateProject", "02_HelloWorld", "03_i2c_tools", "04_wifistation", "05_sdmmc", "06_I2SCodec", "07_Displaycolorbar", "08_lvgl_demo_v9", "09_video_lcd_display", "10_mp4_player", "12_usb_extend_screen")
         for example in examples:
-            for version in ("v5.5.5", "v6.0.2"):
+            for version in ("v6.1.1",):
                 expected.add(f"firmware-esp-idf-{example.lower().replace('_', '-')}-{version}-default")
-        for example in ("07_Displaycolorbar", "08_lvgl_demo_v9", "09_video_lcd_display", "10_mp4_player", "11_esp_brookesia_phone", "12_usb_extend_screen"):
-            for version in ("v5.5.5", "v6.0.2"):
+        for example in ("07_Displaycolorbar", "08_lvgl_demo_v9", "09_video_lcd_display", "10_mp4_player", "12_usb_extend_screen"):
+            for version in ("v6.1.1",):
                 expected.add(f"firmware-esp-idf-{example.lower().replace('_', '-')}-{version}-rgb888")
         expected |= {
-            "firmware-esp-idf-06-i2scodec-v5.5.5-echo",
-            "firmware-esp-idf-06-i2scodec-v6.0.2-echo",
-            "firmware-esp-idf-11-esp-brookesia-phone-v5.5.5-ai",
-            "firmware-esp-idf-12-usb-extend-screen-v5.5.5-minimal",
-            "firmware-esp-idf-12-usb-extend-screen-v6.0.2-minimal",
+            "firmware-esp-idf-06-i2scodec-v6.1.1-echo",
+            "firmware-esp-idf-12-usb-extend-screen-v6.1.1-minimal",
         }
         self.assertEqual(names, expected)
-        self.assertEqual(len(names), 41)
+        self.assertEqual(len(names), 18)
 
     def test_auth_prefers_authenticated_gh_then_token_and_never_anonymous(self) -> None:
         self.assertEqual(core.auth_mode(lambda _: "gh", {}, lambda: True), ("gh", None))
@@ -68,7 +65,7 @@ class CiFirmwareTests(unittest.TestCase):
             core.auth_mode(lambda _: None, {})
 
     def test_newest_run_has_no_old_success_fallback(self) -> None:
-        old = {"id": 1, "head_branch": "topic", "head_sha": "a" * 40, "status": "completed", "conclusion": "success", "path": ".github/workflows/esp-idf-examples.yml", "created_at": "2026-01-01"}
+        old = {"id": 1, "head_branch": "topic", "head_sha": "a" * 40, "status": "completed", "conclusion": "success", "path": ".github/workflows/diagnostics.yml", "created_at": "2026-01-01"}
         latest_bad = {**old, "id": 2, "head_sha": "b" * 40, "created_at": "2026-02-01"}
         api = FakeApi({"/runs?": {"workflow_runs": [old, latest_bad]}})
         with self.assertRaises(core.SafetyError):
@@ -190,7 +187,7 @@ class CiFirmwareTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary); inner = root / "inner.zip"
             with zipfile.ZipFile(inner, "w") as archive: archive.writestr("manifest.json", "{}")
-            expected = "firmware-esp-idf-demo-v5.5.5-default"
+            expected = "firmware-esp-idf-demo-v6.1.1-default"
             outer = root / "outer.zip"
             with zipfile.ZipFile(outer, "w") as archive: archive.write(inner, expected + ".zip")
             self.assertEqual(core.unwrap_artifact_zip(outer.read_bytes(), expected), inner.read_bytes())
@@ -219,9 +216,9 @@ class CiFirmwareTests(unittest.TestCase):
         self.assertIn("Type FLASH {artifact}", source)
 
     def test_wrapper_parity_routes_all_platforms_to_shared_core(self) -> None:
-        cmd = (ROOT / "Flash-CI-Firmware.cmd").read_text(encoding="utf-8")
-        powershell = (ROOT / "scripts" / "Flash-CI-Firmware.ps1").read_text(encoding="utf-8")
-        shell = (ROOT / "Flash-CI-Firmware.sh").read_text(encoding="utf-8")
+        cmd = (ROOT / ".github" / "diagnostics" / "Flash-CI-Firmware.cmd").read_text(encoding="utf-8")
+        powershell = (ROOT / ".github" / "diagnostics" / "Flash-CI-Firmware.ps1").read_text(encoding="utf-8")
+        shell = (ROOT / ".github" / "diagnostics" / "Flash-CI-Firmware.sh").read_text(encoding="utf-8")
         self.assertIn("Flash-CI-Firmware.ps1", cmd)
         self.assertIn("ci_firmware.py", powershell)
         self.assertIn("ci_firmware.py", shell)

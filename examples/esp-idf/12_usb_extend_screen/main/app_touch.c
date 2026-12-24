@@ -8,8 +8,7 @@
 #include "esp_check.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "bsp/esp-bsp.h"
-#include "bsp/touch.h"
+#include "lcd43.h"
 #include "esp_lcd_touch.h"
 #include "app_usb.h"
 #include "usb_descriptors.h"
@@ -75,19 +74,12 @@ static void app_touch_task(void *arg)
 
 esp_err_t app_touch_init(void)
 {
-    bsp_display_cfg_t cfg = {
-        .touch_flags = {
-            .swap_xy = 0,
-            .mirror_x = 0,
-            .mirror_y = 0,
-        },
-    };
-    ESP_RETURN_ON_ERROR(bsp_touch_new(&cfg, &tp), TAG, "Touch initialization failed");
+    ESP_RETURN_ON_ERROR(lcd43_touch_init(&tp), TAG, "Touch initialization failed");
 
     BaseType_t task_created = xTaskCreate(app_touch_task, "app_touch_task", 4096, NULL,
                                           CONFIG_TOUCH_TASK_PRIORITY, NULL);
     if (task_created != pdPASS) {
-        esp_lcd_touch_del(tp);
+        esp_board_manager_deinit_device_by_name(ESP_BOARD_DEVICE_NAME_LCD_TOUCH);
         tp = NULL;
         return ESP_ERR_NO_MEM;
     }

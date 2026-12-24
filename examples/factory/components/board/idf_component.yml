@@ -1,0 +1,37 @@
+dependencies:
+  idf:
+    version: '==6.1.1'
+
+  chmorgan/esp-audio-player:
+    version: 1.1.0
+    public: true
+
+  chmorgan/esp-file-iterator:
+    version: 1.0.0
+    public: true
+
+  waveshare/waveshare_boards:
+    version: "==0.3.9"
+    public: true
+
+  espressif/esp_lvgl_adapter:
+    version: ^0.7.3~1
+    public: true
+
+  espressif/esp_wifi_service:
+    version: ^0.5.3
+    public: true
+
+  # Co-processor firmware version query; use the same host protocol range as the station example.
+  espressif/esp_hosted:
+    version: ">=2.12,<3"
+    public: true
+
+  espressif/esp_wifi_remote:
+    version: ">=1.6,<2"
+    public: true
+
+description: Board support layer on esp_board_manager for ESP32-P4-WIFI6-Touch-LCD-4.3
+targets:
+- esp32p4
+version: 0.0.2

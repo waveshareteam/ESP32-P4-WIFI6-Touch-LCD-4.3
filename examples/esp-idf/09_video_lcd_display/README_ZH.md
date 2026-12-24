@@ -1,43 +1,30 @@
-# 在板载 LCD 上预览摄像头画面
+# 09_video_lcd_display
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-本示例从 MIPI-CSI 摄像头采集图像，并显示到
-ESP32-P4-WIFI6-Touch-LCD-4.3 板载的 4.3 英寸 480 × 800 ST7701
-MIPI-DSI 屏幕。
+## 功能
 
-默认配置选择 OV5647 MIPI 传感器的 RAW8、800 × 1280、50 fps 模式。应用从
-V4L2 设备读取实际协商的摄像头尺寸，通过 ESP32-P4 的 PPA 转换图像，并将画面
-居中裁剪到 LCD；应用不会缩放图像。因此，可见区域和方向取决于实际摄像头模块及
-安装方向。
+在屏幕上预览 OV5647 摄像头画面。
 
-## 所需条件
+## 硬件需求
 
-- ESP32-P4-WIFI6-Touch-LCD-4.3 开发板。
-- 连接到板载 15PIN MIPI-CSI 接口的兼容 OV5647 摄像头。
-- ESP-IDF `v5.5.5` 或 `v6.0.2`；仓库 Actions 会编译验证这两个版本。
-- 用于供电、烧录和串口输出的 USB 连接。
+ESP32-P4-WIFI6-Touch-LCD-4.3 开发板、OV5647 MIPI-CSI 摄像头。
 
-上电前请根据[官方产品文档](https://docs.waveshare.net/ESP32-P4-WIFI6-Touch-LCD-4.3/)
-确认摄像头方向、排线触点方向及模块兼容性。
+## 怎么运行
 
-## 配置
+请在 ESP-IDF v6.1.1 环境下进入本目录执行。
 
-仓库内的 `sdkconfig.defaults` 已选择 ESP32-P4、32 MB Flash、200 MHz PSRAM、
-三个 LCD 帧缓冲、OV5647 支持以及板级 BSP 使用的 I2C 引脚。BSP 颜色格式可选择
-RGB565（默认）或 RGB888，Actions 会编译验证两条路径。
-
-如需更换摄像头配置，请先通过 `idf.py menuconfig` 检查传感器模式和板级支持包
-设置。
-
-## 构建、烧录与监视
-
-在已激活 ESP-IDF 环境的本目录执行：
-
-```console
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_4_3
 idf.py set-target esp32p4
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-请将 `PORT` 替换为开发板的 USB 转 UART 串口，按 `Ctrl-]` 退出监视器。Actions
-构建成功只证明源码可编译；摄像头信号质量、图像方向和显示时序仍需在目标硬件上验证。
+## 预期现象
+
+PPA 转换协商得到的图像帧，居中裁剪至竖屏尺寸，不进行缩放。
+
+## 常见问题
+
+传感器默认输出 800 × 800 RAW8、50 帧每秒，可在 `menuconfig` 中选择 800 × 1280 调整视野。

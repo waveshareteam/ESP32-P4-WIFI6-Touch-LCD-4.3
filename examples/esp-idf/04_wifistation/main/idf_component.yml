@@ -1,29 +1,5 @@
-## IDF Component Manager Manifest File
 dependencies:
-  espressif/esp_wifi_remote:
-    matches:
-      - if: "idf_version >= 6.0"
-        version: ">=1.6,<2.0"
-      - if: "idf_version < 6.0"
-        version: "0.14.*"
-
-  espressif/esp_hosted:
-    matches:
-      - if: "idf_version >= 6.0"
-        version: ">=2.12,<3.0"
-      - if: "idf_version < 6.0"
-        version: "1.4.*"
-  ## Required IDF version
-  idf:
-    version: ">=4.1.0"
-  # # Put list of dependencies here
-  # # For components maintained by Espressif:
-  # component: "~1.0.0"
-  # # For 3rd party components:
-  # username/component: ">=1.0.0,<2.0.0"
-  # username2/component2:
-  #   version: "~1.0.0"
-  #   # For transient dependencies `public` flag can be set.
-  #   # `public` flag doesn't have an effect dependencies of the `main` component.
-  #   # All dependencies of `main` are public by default.
-  #   public: true
+  idf: "==6.1.1"
+  espressif/esp_wifi_remote: ">=1.6,<2"
+  espressif/esp_hosted: ">=2.12,<3"
+  waveshare/waveshare_boards: "==0.3.9"

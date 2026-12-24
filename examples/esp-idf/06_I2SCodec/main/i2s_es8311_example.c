@@ -14,7 +14,7 @@
 #include "freertos/task.h"
 #include "esp_codec_dev.h"
 #include "esp_log.h"
-#include "bsp/esp-bsp.h"
+#include "lcd43.h"
 #include "example_config.h"
 
 static const char *TAG = "i2s_codec";
@@ -50,7 +50,7 @@ static void codec_devices_cleanup(void)
         microphone_open = false;
     }
     if (microphone_codec != NULL) {
-        esp_codec_dev_delete(microphone_codec);
+        esp_board_manager_deinit_device_by_name(ESP_BOARD_DEVICE_NAME_AUDIO_ADC);
         microphone_codec = NULL;
     }
 #endif
@@ -63,14 +63,14 @@ static void codec_devices_cleanup(void)
         speaker_open = false;
     }
     if (speaker_codec != NULL) {
-        esp_codec_dev_delete(speaker_codec);
+        esp_board_manager_deinit_device_by_name(ESP_BOARD_DEVICE_NAME_AUDIO_DAC);
         speaker_codec = NULL;
     }
 }
 
 static esp_err_t codec_devices_init(void)
 {
-    speaker_codec = bsp_audio_codec_speaker_init();
+    speaker_codec = lcd43_codec_init(ESP_BOARD_DEVICE_NAME_AUDIO_DAC);
     if (speaker_codec == NULL) {
         ESP_LOGE(TAG, "Failed to initialize the ES8311 speaker codec");
         return ESP_FAIL;
@@ -90,7 +90,7 @@ static esp_err_t codec_devices_init(void)
     }
 
 #if CONFIG_EXAMPLE_MODE_ECHO
-    microphone_codec = bsp_audio_codec_microphone_init();
+    microphone_codec = lcd43_codec_init(ESP_BOARD_DEVICE_NAME_AUDIO_ADC);
     if (microphone_codec == NULL) {
         ESP_LOGE(TAG, "Failed to initialize the ES7210 microphone codec");
         goto fail;
