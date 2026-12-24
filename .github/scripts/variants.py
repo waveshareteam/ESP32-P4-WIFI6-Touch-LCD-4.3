@@ -13,7 +13,6 @@ RGB888_EXAMPLES = {
     "08_lvgl_demo_v9",
     "09_video_lcd_display",
     "10_mp4_player",
-    "11_esp_brookesia_phone",
     "12_usb_extend_screen",
 }
 
@@ -62,11 +61,6 @@ if __name__ == "__main__":
     mode = os.getenv("PROFILE", "variants")
     if mode == "variants":
         rows = [row for row in rows if row["variant"] != "default"]
-    elif mode == "ai":
-        row = next(item.copy() for item in rows if item["example"].endswith("/11_esp_brookesia_phone"))
-        row.update(variant="ai", sdkconfig_defaults=row["sdkconfig_defaults"] + ";../../common/profiles/brookesia_ai.defaults",
-                   artifact_name=row["artifact_name"].removesuffix("-default") + "-ai")
-        rows = [row]
     elif mode != "all":
         raise ValueError("unknown diagnostic profile")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:

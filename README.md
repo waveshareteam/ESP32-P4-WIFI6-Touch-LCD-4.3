@@ -66,7 +66,6 @@ Choose the recovery image for your chip revision. The Rev1.3 and Rev3.2 images a
 | [08_lvgl_demo_v9](examples/esp-idf/08_lvgl_demo_v9/) | Run the LVGL 9 graphics benchmark |
 | [09_video_lcd_display](examples/esp-idf/09_video_lcd_display/) | Preview an OV5647 camera on the LCD |
 | [10_mp4_player](examples/esp-idf/10_mp4_player/) | Play MJPEG video from an MP4 or AVI file |
-| [11_esp_brookesia_phone](examples/esp-idf/11_esp_brookesia_phone/) | Launch the ESP-Brookesia phone interface |
 | [12_usb_extend_screen](examples/esp-idf/12_usb_extend_screen/) | Stream a USB display with optional touch and audio |
 
 ### Arduino
@@ -90,7 +89,7 @@ Libraries used by the sketches are bundled in [`examples/arduino/libraries`](exa
 
 | Framework | Version | Examples |
 | --- | --- | ---: |
-| ESP-IDF | `v6.1.1` | 12 |
+| ESP-IDF | `v6.1.1` | 11 |
 | Arduino-ESP32 | `3.3.11` | 10 |
 
 ESP-IDF examples default to Rev3.x with 250 MHz PSRAM. For Rev1.3, see the [200 MHz profile](examples/common/README.md). The [Arduino setup](examples/arduino/) requires Rev3.1 or later and uses 200 MHz PSRAM.

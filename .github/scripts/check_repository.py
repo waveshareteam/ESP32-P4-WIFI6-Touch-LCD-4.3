@@ -22,7 +22,6 @@ REQUIRED_CI_DEFAULTS = (
     "examples/common/profiles/i2s_echo.defaults",
     "examples/common/profiles/rgb888.defaults",
     "examples/common/profiles/usb_rgb888.defaults",
-    "examples/common/profiles/brookesia_ai.defaults",
     "examples/common/profiles/usb_minimal.defaults",
 )
 REQUIRED_CI_HELPERS = (
@@ -383,26 +382,6 @@ def usb_audio_dependency_errors(
     return errors
 
 
-def brookesia_ai_compatibility_errors(cmake: str, coze_source: str) -> list[str]:
-    """Keep the GMF 0.6 C++ compatibility layer local to the optional AI path."""
-    errors: list[str] = []
-    required_cxx_flag = (
-        'set(SRCS_CPP_COMPILE_FLAGS "-Wno-missing-field-initializers -Wno-format")\n'
-        "if(CONFIG_ESP_BROOKESIA_ENABLE_AI_FRAMEWORK)\n"
-        '    string(APPEND SRCS_CPP_COMPILE_FLAGS " -fpermissive")\n'
-        "endif()"
-    )
-    if required_cxx_flag not in cmake:
-        errors.append(
-            "11_esp_brookesia_phone: AI profile requires a local C++ -fpermissive compatibility flag"
-        )
-    if "esp_gmf_afe_keep_awake" in coze_source:
-        errors.append(
-            "11_esp_brookesia_phone: GMF 0.6 source must not call esp_gmf_afe_keep_awake"
-        )
-    return errors
-
-
 def required_ci_helper_errors(repo_root: Path) -> list[str]:
     return [
         f"missing CI helper: {relative}"
@@ -451,8 +430,8 @@ def bundled_arduino_library_errors(repo_root: Path) -> list[str]:
 def repository_errors(repo_root: Path = REPO_ROOT) -> list[str]:
     errors: list[str] = []
     examples = direct_examples(repo_root)
-    if len(examples) != 12:
-        errors.append(f"expected 12 direct ESP-IDF product examples, found {len(examples)}")
+    if len(examples) != 11:
+        errors.append(f"expected 11 direct ESP-IDF product examples, found {len(examples)}")
 
     for relative in REQUIRED_CI_DEFAULTS:
         if not (repo_root / relative).is_file():
@@ -559,28 +538,6 @@ def repository_errors(repo_root: Path = REPO_ROOT) -> list[str]:
     ).read_text(encoding="utf-8")
     if "app_uac_init" in usb_main:
         errors.append("12_usb_extend_screen: UAC initialization must be owned by app_usb only")
-
-    brookesia_cmake = (
-        repo_root
-        / "examples"
-        / "esp-idf"
-        / "11_esp_brookesia_phone"
-        / "components"
-        / "brookesia_core"
-        / "CMakeLists.txt"
-    ).read_text(encoding="utf-8")
-    coze_source = (
-        repo_root
-        / "examples"
-        / "esp-idf"
-        / "11_esp_brookesia_phone"
-        / "components"
-        / "brookesia_core"
-        / "ai_framework"
-        / "agent"
-        / "coze_chat_app.cpp"
-    ).read_text(encoding="utf-8")
-    errors.extend(brookesia_ai_compatibility_errors(brookesia_cmake, coze_source))
 
     errors.extend(factory_firmware_integrity_errors(repo_root))
 

@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       profile:
-        description: Full diagnostic catalog, alternate configurations or experimental Brookesia AI
+        description: Full diagnostic catalog or alternate configurations only
         type: choice
-        options: [all, variants, ai]
+        options: [all, variants]
         default: all
 
 permissions:

@@ -41,14 +41,14 @@ class CiFirmwareTests(unittest.TestCase):
         for bad in ("https://example.invalid/owner/repository", "https://github.com/owner/repo?x=1", "git@github.com:owner/repo;bad"):
             with self.assertRaises(core.SafetyError): core.parse_github_origin(bad)
 
-    def test_catalog_is_exact_authoritative_20_lane_names(self) -> None:
+    def test_catalog_contains_all_18_diagnostic_packages(self) -> None:
         names = {lane.artifact for lane in core.load_catalog(ROOT)}
         expected = set()
-        examples = ("01_HowToCreateProject", "02_HelloWorld", "03_i2c_tools", "04_wifistation", "05_sdmmc", "06_I2SCodec", "07_Displaycolorbar", "08_lvgl_demo_v9", "09_video_lcd_display", "10_mp4_player", "11_esp_brookesia_phone", "12_usb_extend_screen")
+        examples = ("01_HowToCreateProject", "02_HelloWorld", "03_i2c_tools", "04_wifistation", "05_sdmmc", "06_I2SCodec", "07_Displaycolorbar", "08_lvgl_demo_v9", "09_video_lcd_display", "10_mp4_player", "12_usb_extend_screen")
         for example in examples:
             for version in ("v6.1.1",):
                 expected.add(f"firmware-esp-idf-{example.lower().replace('_', '-')}-{version}-default")
-        for example in ("07_Displaycolorbar", "08_lvgl_demo_v9", "09_video_lcd_display", "10_mp4_player", "11_esp_brookesia_phone", "12_usb_extend_screen"):
+        for example in ("07_Displaycolorbar", "08_lvgl_demo_v9", "09_video_lcd_display", "10_mp4_player", "12_usb_extend_screen"):
             for version in ("v6.1.1",):
                 expected.add(f"firmware-esp-idf-{example.lower().replace('_', '-')}-{version}-rgb888")
         expected |= {
@@ -56,7 +56,7 @@ class CiFirmwareTests(unittest.TestCase):
             "firmware-esp-idf-12-usb-extend-screen-v6.1.1-minimal",
         }
         self.assertEqual(names, expected)
-        self.assertEqual(len(names), 20)
+        self.assertEqual(len(names), 18)
 
     def test_auth_prefers_authenticated_gh_then_token_and_never_anonymous(self) -> None:
         self.assertEqual(core.auth_mode(lambda _: "gh", {}, lambda: True), ("gh", None))

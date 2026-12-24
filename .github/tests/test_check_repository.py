@@ -312,28 +312,6 @@ class RepositoryCheckTests(unittest.TestCase):
             )
         )
 
-    def test_brookesia_ai_compatibility_boundary(self) -> None:
-        cmake = (
-            'set(SRCS_CPP_COMPILE_FLAGS "-Wno-missing-field-initializers -Wno-format")\n'
-            "if(CONFIG_ESP_BROOKESIA_ENABLE_AI_FRAMEWORK)\n"
-            '    string(APPEND SRCS_CPP_COMPILE_FLAGS " -fpermissive")\n'
-            "endif()\n"
-        )
-        coze_source = "static void change_speaking_state(bool speaking) {}\n"
-        self.assertEqual(checks.brookesia_ai_compatibility_errors(cmake, coze_source), [])
-        self.assertTrue(
-            checks.brookesia_ai_compatibility_errors(
-                cmake.replace('    string(APPEND SRCS_CPP_COMPILE_FLAGS " -fpermissive")\n', ""),
-                coze_source,
-            )
-        )
-        self.assertTrue(
-            checks.brookesia_ai_compatibility_errors(
-                cmake,
-                "esp_gmf_afe_keep_awake(audio_processor_get_afe_handle(), true);\n",
-            )
-        )
-
     def test_markdown_targets_ignore_fenced_examples(self) -> None:
         text = "[real](docs/CI.md)\n```md\n[example](missing.md)\n```\n"
         self.assertEqual(checks.markdown_targets(text), ["docs/CI.md"])

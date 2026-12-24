@@ -65,7 +65,6 @@ ESP32-P4 驱动 480 × 800 触摸屏并处理图像与音频，ESP32-C6 通过 S
 | [08_lvgl_demo_v9](examples/esp-idf/08_lvgl_demo_v9/README_ZH.md) | 运行 LVGL 9 图形性能测试 |
 | [09_video_lcd_display](examples/esp-idf/09_video_lcd_display/README_ZH.md) | 在屏幕上预览 OV5647 摄像头画面 |
 | [10_mp4_player](examples/esp-idf/10_mp4_player/README_ZH.md) | 从 MP4 或 AVI 文件播放 MJPEG 视频 |
-| [11_esp_brookesia_phone](examples/esp-idf/11_esp_brookesia_phone/README_ZH.md) | 启动 ESP-Brookesia 手机界面 |
 | [12_usb_extend_screen](examples/esp-idf/12_usb_extend_screen/README_ZH.md) | 通过 USB 扩展显示并按需启用触摸和音频 |
 
 ### Arduino
@@ -89,7 +88,7 @@ ESP32-P4 驱动 480 × 800 触摸屏并处理图像与音频，ESP32-C6 通过 S
 
 | 开发框架 | 版本 | 示例数 |
 | --- | --- | ---: |
-| ESP-IDF | `v6.1.1` | 12 |
+| ESP-IDF | `v6.1.1` | 11 |
 | Arduino-ESP32 | `3.3.11` | 10 |
 
 ESP-IDF 示例默认面向 Rev3.x，PSRAM 为 250 MHz。Rev1.3 请使用 [200 MHz 配置](examples/common/README_ZH.md)。[Arduino 环境](examples/arduino/README_ZH.md) 要求 Rev3.1 或更高版本，PSRAM 为 200 MHz。
